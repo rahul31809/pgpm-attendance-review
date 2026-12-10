@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PGPM Attendance Review · Group 6</title>
+<style>
+:root{
+  --navy:#2b1055; --ink:#241a38; --muted:#6c6384; --bg:#f6f3fb; --card:#ffffff; --line:#e8e3f1; --line2:#d9d2e8;
+  --teal:#b53c0a; --teal-d:#9a3208; --teal-l:#fff0e3;
+  --amber:#9a5b00; --amber-bg:#fff5db; --amber-line:#f0c04d;
+  --red:#a31f2d; --red-bg:#fdecee; --red-line:#eba3ab;
+  --green:#0b6b4d; --green-bg:#e2f6ee; --green-line:#9fd9c1;
+  --blue:#5b2fa0; --blue-bg:#f0e9fb; --blue-line:#cdb8ec;
+  --shadow:0 1px 2px rgba(36,26,56,.05),0 4px 14px rgba(36,26,56,.05);
+}
+*{box-sizing:border-box}
+html{font-size:15px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{color:var(--navy);margin:0;letter-spacing:-.01em}
+h1{font-size:1.3rem;font-weight:750}
+h2{font-size:1.02rem;font-weight:700}
+h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 6px;font-weight:700}
+.wrap{max-width:1400px;margin:0 auto;padding:14px 20px 90px}
+header.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:4px 0 10px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--navy),var(--teal));position:relative;box-shadow:var(--shadow)}
+.logo::after{content:"";position:absolute;left:11px;top:9px;width:16px;height:9px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg)}
+.brand p{margin:0;color:var(--muted);font-size:.85rem}
+.top-actions{display:flex;flex-wrap:wrap;gap:8px}
+.banner{display:flex;align-items:center;gap:8px;background:var(--navy);color:#eadffc;border-radius:10px;padding:8px 14px;font-weight:600;font-size:.84rem;letter-spacing:.01em}
+.banner::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff9a4d;flex:none}
+.sandbox-banner{background:var(--amber-bg);border:1px solid var(--amber-line);color:var(--amber);border-radius:10px;padding:8px 14px;margin-top:8px;font-weight:600;font-size:.88rem}
+.notice{color:var(--muted);font-size:.78rem;padding:6px 4px 0}
+.notice.warn{color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:8px;padding:6px 12px;margin-top:6px}
+.notice.err{color:var(--red);background:var(--red-bg);border:1px solid var(--red-line);border-radius:8px;padding:8px 12px;margin-top:6px}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer;border-radius:9px;border:1px solid var(--line2);background:#fff;color:var(--navy);padding:7px 14px;font-weight:600;transition:background .12s,border-color .12s,box-shadow .12s}
+button:hover{background:#f4effb;border-color:#c4b9db}
+button.primary{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 1px 2px rgba(217,72,15,.3)}
+button.primary:hover{background:var(--teal-d);border-color:var(--teal-d)}
+button.danger{color:var(--red);border-color:var(--red-line)}
+button.danger:hover{background:var(--red-bg)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}
+.summary{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:12px 0 16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--acc,var(--navy))}
+.stat .n{font-size:1.9rem;font-weight:750;color:var(--navy);line-height:1.1}
+.stat .l{font-size:.78rem;color:var(--muted);font-weight:600}
+.stat.a-amber{--acc:#e8a317}.stat.a-teal{--acc:var(--teal)}.stat.a-grey{--acc:#a79fbd}.stat.a-navy{--acc:var(--navy)}
+.layout{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;min-width:0;box-shadow:var(--shadow)}
+.queue-card{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:14px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.filters button{border-radius:999px;padding:4px 12px;font-size:.84rem;background:#efe9f8;border-color:transparent;color:#3f3160}
+.filters button .cnt{display:inline-block;min-width:20px;text-align:center;background:#fff;border-radius:999px;margin-left:6px;padding:0 6px;font-size:.76rem}
+.filters button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.filters button[aria-pressed="true"] .cnt{background:rgba(255,255,255,.2);color:#fff}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;min-width:0}
+.field label,.lbl{font-weight:650;font-size:.82rem;color:#3f3160}
+input[type=text],input[type=search],input[type=datetime-local],select,textarea{border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:#fff;width:100%;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+textarea{min-height:68px;resize:vertical}
+.hint{font-size:.78rem;color:var(--muted)}
+.queue{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.qitem{width:100%;text-align:left;display:block;padding:10px 12px 10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;position:relative;box-shadow:none}
+.qitem::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--sev,#a79fbd)}
+.qitem.sev-red{--sev:#d4505c}.qitem.sev-amber{--sev:#e8a317}.qitem.sev-info{--sev:#7c4dcc}.qitem.sev-ok{--sev:#2fa37a}
+.qitem:hover{background:#faf7ff}
+.qitem[aria-current="true"]{border-color:var(--teal);background:var(--teal-l);box-shadow:0 0 0 2px rgba(217,72,15,.25)}
+.q1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qid{font-weight:750;color:var(--navy)}.qstud{color:var(--muted);font-size:.84rem;margin-left:6px;font-weight:500}
+.q2{margin-top:5px}
+.q3{display:flex;justify-content:space-between;gap:8px;margin-top:3px;font-size:.78rem;color:var(--muted)}
+.badge{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.76rem;font-weight:700;border:1px solid transparent;margin:2px 4px 0 0;white-space:nowrap}
+.badge.lg{font-size:.95rem;padding:3px 14px}
+.b-ok{background:var(--green-bg);color:var(--green);border-color:var(--green-line)}
+.b-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-line)}
+.b-red{background:var(--red-bg);color:var(--red);border-color:var(--red-line)}
+.b-info{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-line)}
+.b-grey{background:#efebf6;color:#413762;border-color:#dcd5ea}
+.empty{padding:16px;border:1.5px dashed #c9c0dc;border-radius:12px;color:var(--muted);background:#fbf9fe;text-align:center}
+.hero{border-left:6px solid var(--sev,#a79fbd)}
+.hero.sev-red{--sev:#d4505c}.hero.sev-amber{--sev:#e8a317}.hero.sev-info{--sev:#7c4dcc}.hero.sev-ok{--sev:#2fa37a}
+.hero-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.hero-sub{color:var(--muted);font-size:.86rem;margin-top:2px}
+.next{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--teal-l);border:1px solid #f6c9a8;border-radius:12px;padding:10px 14px;margin:12px 0 8px}
+.next .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--teal-d);font-weight:800}
+.next .v{font-weight:650;color:var(--navy);flex:1 1 220px}
+.chip{display:inline-block;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:1px 10px;font-size:.78rem;font-weight:600;color:#3f3160}
+.why{margin:6px 0;color:#3f3160}
+.claim{display:flex;gap:10px;align-items:center;border:1.5px solid var(--amber-line);background:var(--amber-bg);color:var(--amber);border-radius:12px;padding:9px 14px;font-weight:700;margin:12px 0 0}
+.claim::before{content:"!";display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--amber);color:#fff;align-items:center;justify-content:center;font-size:.85rem;flex:none}
+.flagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.flag{border-radius:10px;padding:5px 10px;font-size:.82rem;border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--amber)}
+.flag.info{background:#efe9f8;border-color:#dcd5ea;color:#413762}
+.ev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfaff;min-width:0}
+.tile .tk{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:800}
+.tile .tv{margin:4px 0 2px;font-weight:700;color:var(--navy);overflow-wrap:anywhere}
+.tile .tm{font-size:.78rem;color:var(--muted);overflow-wrap:anywhere}
+.ref{font-family:ui-monospace,Consolas,monospace;font-size:.76rem;background:#efe9f8;border-radius:5px;padding:0 6px;color:#3a2a5c}
+.sim{display:inline-block;background:#efebf6;border:1px dashed #958aae;color:#413762;border-radius:5px;padding:0 6px;font-size:.7rem;font-weight:800;letter-spacing:.04em}
+.msg{margin-top:10px;padding:8px 12px;border-radius:10px;font-size:.88rem}
+.msg.err{background:var(--red-bg);color:var(--red);border:1px solid var(--red-line)}
+.msg.ok{background:var(--green-bg);color:var(--green);border:1px solid var(--green-line)}
+.msg.info{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-line)}
+.msg ul{margin:4px 0 0;padding-left:18px}
+.confirm{border:2px solid var(--amber-line);background:var(--amber-bg);border-radius:12px;padding:10px 14px;margin:10px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.confirm p{margin:0;flex:1 1 300px;color:var(--amber);font-weight:650}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;background:#f8f5fd}
+.pair{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+.pair>.card{margin-bottom:14px}
+/* stepper */
+.stepper{list-style:none;display:flex;flex-wrap:wrap;gap:6px 4px;margin:10px 0 14px;padding:0;counter-reset:s}
+.stepper li{flex:1 1 110px;min-width:105px}
+.step{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:#fbf9fe;font-weight:600}
+.step .dot{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:800;background:#e8e3f1;color:#52456f}
+.step .sl{font-size:.82rem;color:var(--navy);line-height:1.25}
+.step .sh{font-size:.72rem;color:var(--muted);font-weight:500;line-height:1.25}
+.step.done{background:var(--green-bg);border-color:var(--green-line)}
+.step.done .dot{background:var(--green);color:#fff}
+.step.cur{border-color:var(--teal);box-shadow:0 0 0 2px rgba(217,72,15,.25);background:#fff}
+.step.cur .dot{background:var(--teal);color:#fff}
+.chips-act{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips-act button{border-radius:999px;padding:5px 13px;font-size:.84rem;background:#fff}
+.chips-act button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chips-act .sug{font-size:.65rem;background:var(--teal);color:#fff;border-radius:999px;padding:0 6px;margin-left:6px;font-weight:800;vertical-align:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;background:#f8f5fd;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.check input{margin-top:4px}
+.hist{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line2)}
+.hist li{position:relative;padding:0 0 14px 14px}
+.hist li::before{content:"";position:absolute;left:-22px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--teal);border:2px solid #fff;box-shadow:0 0 0 1px var(--teal)}
+.hist .t{font-weight:700;color:var(--navy)}
+.hist .m{font-size:.8rem;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:12px;box-shadow:var(--shadow)}
+details>summary{cursor:pointer;padding:11px 16px;font-weight:700;color:var(--navy)}
+details>div.inner{padding:2px 18px 16px}
+details.flat{border:none;box-shadow:none;margin:6px 0 0;background:transparent}
+details.flat>summary{padding:4px 0;font-size:.84rem;color:var(--teal-d)}
+.pass{color:var(--green);font-weight:700}.fail{color:var(--red);font-weight:700}
+/* coach (guided demo) */
+.coach-target{outline:3px solid #f97316!important;outline-offset:4px;border-radius:12px;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{outline-color:#f97316}50%{outline-color:#fdba74}}
+@media (prefers-reduced-motion:reduce){.coach-target{animation:none}}
+#coach{position:fixed;right:18px;bottom:18px;width:360px;max-width:calc(100vw - 36px);z-index:50}
+.coach{background:var(--navy);color:#f1eafc;border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px rgba(43,16,85,.45)}
+.coach .cs{font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:#ffb27a;font-weight:800}
+.coach h3{color:#fff;font-size:1.05rem;margin:2px 0 6px;text-transform:none;letter-spacing:0}
+.coach p{margin:0 0 8px;font-size:.9rem}
+.coach .st{font-size:.82rem;font-weight:700;margin-bottom:8px;color:#fdba74}
+.coach .st.ok{color:#7ee0b4}
+.coach .btns{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.coach button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff;padding:5px 12px}
+.coach button:hover{background:rgba(255,255,255,.2)}
+.coach button.primary{background:var(--teal);border-color:var(--teal)}
+.coach .bar{height:4px;background:rgba(255,255,255,.15);border-radius:4px;margin-bottom:10px}
+.coach .bar i{display:block;height:100%;background:#ff9a4d;border-radius:4px}
+
+/* focus mode */
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{border:none;border-radius:0;padding:7px 12px;background:#fff}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.summary.slim{gap:8px;margin:10px 0 12px}
+.summary.slim .stat{display:flex;align-items:baseline;gap:8px;padding:6px 12px;border-radius:10px;box-shadow:none}
+.summary.slim .stat .n{font-size:1.15rem}
+.stat.zero .n{opacity:.4}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.card-head button{padding:3px 12px;font-size:.84rem}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:4px 0 12px}
+.tabs button{border:none;border-radius:9px 9px 0 0;background:transparent;padding:8px 16px;color:var(--muted);margin-bottom:-2px;border-bottom:2px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--teal);background:#fff}
+details.tile{display:block;box-shadow:none;margin:0;border-radius:12px;background:#fcfaff;padding:0}
+details.tile>summary{list-style:none;display:flex;flex-direction:column;gap:2px;padding:10px 12px;position:relative}
+details.tile>summary::-webkit-details-marker{display:none}
+details.tile>summary::after{content:"+";position:absolute;right:12px;top:8px;color:var(--muted);font-weight:700}
+details.tile[open]>summary::after{content:"\2212"}
+details.tile>.tm,details.tile>table,details.tile>div{padding:0 12px 10px}
+details.tile.wide{margin-top:4px}
+details.tile.wide>summary{flex-direction:row;gap:12px;align-items:baseline}
+.flash{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}
+.flash button{padding:0 8px;border:none;background:transparent}
+
+.checks-wrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px}
+table.checks{table-layout:fixed;width:100%;min-width:640px;border-collapse:collapse}
+table.checks th{position:sticky;top:0}
+table.checks th:nth-child(1){width:17%}table.checks th:nth-child(2){width:25%}table.checks th:nth-child(3){width:48%}table.checks th:nth-child(4){width:10%}
+table.checks td{padding:10px 10px;vertical-align:top;font-size:.84rem}
+table.checks tbody tr:nth-child(even){background:#faf7fe}
+ul.asserts{list-style:none;margin:0;padding:0}
+ul.asserts li{padding:1px 0 1px 18px;position:relative;overflow-wrap:anywhere;color:#3f3160}
+ul.asserts li::before{content:"\2713";position:absolute;left:0;color:var(--green);font-weight:800}
+ul.asserts li.bad::before{content:"\2717";color:var(--red)}
+
+.detail-col{min-width:0}
+.back-queue{display:none;margin:0 0 6px;padding:3px 10px;font-size:.82rem}
+.coach.mini{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px}
+.coach.mini .cs{margin:0}
+@media (max-width:900px){
+  .back-queue{display:inline-block}
+  #coach{position:static;width:auto;max-width:none;margin-bottom:12px}
+  .top-actions{width:100%}
+  .top-actions button{flex:1 1 auto}
+}
+@media (max-width:1100px){.pair{grid-template-columns:1fr}}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.queue-card{position:static;max-height:none}.summary{grid-template-columns:repeat(2,1fr)}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>PGPM Attendance Review</h1>
+        <p>Group 6 · Evidence and dispute workflow</p>
+      </div>
+    </div>
+    <div class="top-actions" id="top-actions" role="toolbar" aria-label="Utilities">
+      <span class="seg" role="group" aria-label="Detail level"><button type="button" id="btn-mode-simple" aria-pressed="true">Simple</button><button type="button" id="btn-mode-full" aria-pressed="false">Details</button></span>
+      <button type="button" id="btn-demo" class="primary">▶ Guided demo</button>
+      <button type="button" id="btn-export">Export CSV</button>
+      <button type="button" id="btn-export-json">Export JSON</button>
+      <button type="button" id="btn-reset" class="danger">Reset demo</button>
+      <button type="button" id="btn-guide">Demo guide</button>
+    </div>
+  </header>
+  <div class="banner" role="note">Synthetic data · Offline demonstration · No live ERP connection</div>
+  <div id="persist-notice"></div>
+  <div id="sandbox-banner"></div>
+  <div id="confirm-area" aria-live="assertive"></div>
+  <div id="util-msg" role="status" aria-live="polite"></div>
+  <section aria-label="Summary" class="summary" id="summary"></section>
+  <div class="layout">
+    <section class="card queue-card" id="queue-card" aria-label="Case queue">
+      <h2>Case queue</h2>
+      <div class="filters" role="group" aria-label="Queue filter" id="filters"></div>
+      <div class="field"><label for="search">Search case ID or student alias</label>
+        <input type="search" id="search" autocomplete="off" placeholder="e.g. C04 or ST04"></div>
+      <ul class="queue" id="queue"></ul>
+    </section>
+    <div class="detail-col">
+      <div id="coach" aria-live="polite"></div>
+      <section aria-label="Selected case" id="detail"></section>
+    </div>
+  </div>
+  </div>
+
+  <details id="sandbox-panel" style="margin-top:6px">
+    <summary>Synthetic scenario sandbox</summary>
+    <div class="inner" id="sandbox-body"></div>
+  </details>
+  <details id="guide-panel">
+    <summary>Demo guide</summary>
+    <div class="inner" id="guide-body"></div>
+  </details>
+  <details id="checks-panel">
+    <summary>Self-checks</summary>
+    <div class="inner">
+      <p class="hint">Runs the same evidence, routing and action functions on isolated copies of the fixtures. It does not change the selected case, source data, activity log, saved state or summary.</p>
+      <button type="button" id="btn-checks" class="primary">Run self-checks</button>
+      <div id="checks-out" role="status" aria-live="polite"></div>
+    </div>
+  </details>
+</div>
+
+<script id="fixture-data" type="application/json">
+{
+  "fixture_version": "group6-2026-12-10-v1",
+  "timezone": "Asia/Kolkata",
+  "demo_as_of": "2026-12-10T11:00:00+05:30",
+  "cases": [
+    {"case_id":"C01","student_id":"ST01","session_id":"S101","claim":"none","intake_at":"2026-12-10T10:40:00+05:30"},
+    {"case_id":"C02","student_id":"ST02","session_id":"S102","claim":"none","intake_at":"2026-12-10T10:41:00+05:30"},
+    {"case_id":"C03","student_id":"ST03","session_id":"S101","claim":"none","intake_at":"2026-12-10T10:42:00+05:30"},
+    {"case_id":"C04","student_id":"ST04","session_id":"S101","claim":"student_disputes_absence","intake_at":"2026-12-10T10:43:00+05:30"},
+    {"case_id":"C05","student_id":"ST05","session_id":"S101","claim":"none","intake_at":"2026-12-10T10:44:00+05:30"},
+    {"case_id":"C06","student_id":"ST06","session_id":"S101","claim":"none","intake_at":"2026-12-10T10:45:00+05:30"},
+    {"case_id":"C07","student_id":"ST07","session_id":"S103","claim":"none","intake_at":"2026-12-10T10:46:00+05:30"}
+  ],
+  "sessions": [
+    {"record_id":"SCH01","session_id":"S101","room_id":"Room A","starts_at":"2026-12-10T09:00:00+05:30","ends_at":"2026-12-10T10:10:00+05:30","schedule_version":"demo-v1"},
+    {"record_id":"SCH02","session_id":"S102","room_id":"Room B","starts_at":"2026-12-10T09:00:00+05:30","ends_at":"2026-12-10T10:10:00+05:30","schedule_version":"demo-v1"},
+    {"record_id":"SCH03","session_id":"S103","room_id":"Room C","starts_at":"2026-12-10T09:00:00+05:30","ends_at":"2026-12-10T10:10:00+05:30","schedule_version":"demo-v1"}
+  ],
+  "punches": [
+    {"record_id":"DEV01","student_id":"ST01","session_id":"S101","device_id":"BIO-A","punch_at":"2026-12-10T09:00:00+05:30"},
+    {"record_id":"DEV02","student_id":"ST02","session_id":"S102","device_id":"BIO-B","punch_at":"2026-12-10T09:07:00+05:30"},
+    {"record_id":"DEV05","student_id":"ST05","session_id":"S101","device_id":"BIO-A","punch_at":"2026-12-10T10:10:00+05:30"},
+    {"record_id":"DEV06A","student_id":"ST06","session_id":"S101","device_id":"BIO-A","punch_at":"2026-12-10T09:08:00+05:30"},
+    {"record_id":"DEV06B","student_id":"ST06","session_id":"S101","device_id":"BIO-A","punch_at":"2026-12-10T09:09:00+05:30"},
+    {"record_id":"DEV07","student_id":"ST07","session_id":"S103","device_id":"BIO-C","punch_at":"2026-12-10T09:05:00+05:30"}
+  ],
+  "erp": [
+    {"record_id":"ERP01","student_id":"ST01","session_id":"S101","status":"Present","snapshot_at":"2026-12-10T11:00:00+05:30"},
+    {"record_id":"ERP03","student_id":"ST03","session_id":"S101","status":"Absent","snapshot_at":"2026-12-10T11:00:00+05:30"},
+    {"record_id":"ERP04","student_id":"ST04","session_id":"S101","status":"Absent","snapshot_at":"2026-12-10T11:00:00+05:30"},
+    {"record_id":"ERP05","student_id":"ST05","session_id":"S101","status":"Absent","snapshot_at":"2026-12-10T11:00:00+05:30"},
+    {"record_id":"ERP06","student_id":"ST06","session_id":"S101","status":"Absent","snapshot_at":"2026-12-10T11:00:00+05:30"}
+  ],
+  "approvals": [
+    {"record_id":"APR03","student_id":"ST03","session_id":"S101","approval_status":"Approved","approval_ref":"AP03"}
+  ],
+  "feeds": [
+    {"record_id":"FEED01","session_id":"S101","feed_state":"Complete","as_of":"2026-12-10T11:00:00+05:30"},
+    {"record_id":"FEED02","session_id":"S102","feed_state":"Pending","as_of":"2026-12-10T11:00:00+05:30"},
+    {"record_id":"FEED03","session_id":"S103","feed_state":"Unavailable","as_of":"2026-12-10T11:00:00+05:30"}
+  ]
+}
+</script>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   0. CONSTANTS AND SMALL UTILITIES
+   ===================================================================== */
+var FIXTURE = deepFreeze(JSON.parse(document.getElementById('fixture-data').textContent));
+var STORAGE_KEY = 'pgpm-group6-demo-v1';
+var TZ = 'Asia/Kolkata';
+var CLAIM_VALUES = ['none', 'student_disputes_absence'];
+var FEED_VALUES = ['Complete', 'Pending', 'Unavailable'];
+var ERP_VALUES = ['Present', 'Absent'];
+var APPROVAL_VALUES = ['Approved', 'Pending'];
+var NO_REVIEW_ROUTES = ['Matched', 'No discrepancy detected'];
+var CLOSABLE_ROUTES = ['Approved exception review', 'Record mismatch'];
+
+var ROUTES = {
+  'Source issue': { step: 'Verify affected source', owner: 'Office / IT' },
+  'Feed pending': { step: 'Recheck after posting', owner: 'Programme Office' },
+  'Feed unavailable': { step: 'Request technical check', owner: 'IT via Office' },
+  'Approval follow-up': { step: 'Obtain approval decision/reference', owner: 'Approval owner via Office' },
+  'Approved exception review': { step: 'Verify approval', owner: 'Office' },
+  'Record mismatch': { step: 'Verify source and request authorised correction', owner: 'Office' },
+  'Dispute needs evidence': { step: 'Request permitted faculty/device-log corroboration', owner: 'Office' },
+  'Outside session window': { step: 'Verify schedule/window', owner: 'Office' },
+  'Matched': { step: 'No exception review needed', owner: 'None' },
+  'No discrepancy detected': { step: 'No exception review needed (absence itself is not proven by this result)', owner: 'None' }
+};
+var OWNERS = ['Programme Office', 'Office / IT', 'IT via Office', 'Approval owner via Office', 'Faculty via Office'];
+var ACTION_DEFS = {
+  recheck:           { label: 'Log feed recheck',            state: 'Awaiting feed',                 next: true },
+  routeIT:           { label: 'Route to IT',                 state: 'Routed to IT',                  next: true },
+  followApproval:    { label: 'Follow up approval',          state: 'Awaiting approval',             next: true },
+  verifyApproval:    { label: 'Verify approval',             state: null,                            next: false },
+  requestEvidence:   { label: 'Request evidence',            state: 'Awaiting evidence',             next: true },
+  requestCorrection: { label: 'Request authorised correction', state: 'Awaiting authorised correction', next: true },
+  recordOutcome:     { label: 'Record simulated outcome',    state: null,                            next: false },
+  complete:          { label: 'Complete review',             state: 'Completed',                     next: false }
+};
+var ACTION_ORDER = ['recheck', 'routeIT', 'followApproval', 'verifyApproval', 'requestEvidence', 'requestCorrection', 'recordOutcome', 'complete'];
+var OUTCOMES = [
+  'Absence upheld (no change)',
+  'Absence not upheld - correction warranted',
+  'Approved exception confirmed',
+  'Referred for further evidence'
+];
+
+var OUTCOME_KIND = {
+  'Absence upheld (no change)': 'no_change',
+  'Absence not upheld - correction warranted': 'correction',
+  'Approved exception confirmed': 'exception',
+  'Referred for further evidence': 'pending'
+};
+function deepFreeze(o) {
+  Object.getOwnPropertyNames(o).forEach(function (k) {
+    if (o[k] && typeof o[k] === 'object') deepFreeze(o[k]);
+  });
+  return Object.freeze(o);
+}
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function blank(v) { return typeof v !== 'string' || v.trim() === ''; }
+function pad(n, w) { var s = String(n); while (s.length < w) s = '0' + s; return s; }
+
+/* ---------- time: strict ISO-8601 parsing, IST display ---------- */
+var TS_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+function parseTs(s) {
+  if (typeof s !== 'string') return NaN;
+  var m = TS_RE.exec(s);
+  if (!m) return NaN;
+  var Y = +m[1], Mo = +m[2], D = +m[3], h = +m[4], mi = +m[5], se = +m[6];
+  if (Mo < 1 || Mo > 12 || h > 23 || mi > 59 || se > 59) return NaN;
+  var dim = new Date(Date.UTC(Y, Mo, 0)).getUTCDate();
+  if (D < 1 || D > dim) return NaN;
+  return Date.parse(s);
+}
+var DTF = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+var TF = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+var PF = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+function fmtDT(ms) { return isNaN(ms) ? 'Invalid time' : DTF.format(new Date(ms)) + ' IST'; }
+function fmtClock(ms) { return isNaN(ms) ? '??:??' : TF.format(new Date(ms)); }
+function toInputValue(ms) {
+  var p = {};
+  PF.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+  return p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute;
+}
+function parseInputIST(v) {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) return NaN;
+  return parseTs(v + ':00+05:30');
+}
+var DEMO_AS_OF = parseTs(FIXTURE.demo_as_of);
+
+/* =====================================================================
+   1. INPUT VALIDATION
+   ===================================================================== */
+function rowsFor(list, c) {
+  return list.filter(function (r) { return r.student_id === c.student_id && r.session_id === c.session_id; });
+}
+function validateRelevantSources(c, S) {
+  var issues = [];
+  if (blank(c.case_id) || blank(c.student_id) || blank(c.session_id)) issues.push('Case has a blank identifier');
+  if (CLAIM_VALUES.indexOf(c.claim) < 0) issues.push('Unknown claim value "' + c.claim + '"');
+  if (isNaN(parseTs(c.intake_at))) issues.push('Invalid intake timestamp');
+
+  var sess = S.sessions.filter(function (s) { return s.session_id === c.session_id; });
+  if (sess.length === 0) issues.push('Schedule row missing for session ' + c.session_id);
+  else if (sess.length > 1) issues.push('Duplicate schedule rows for session ' + c.session_id);
+  else {
+    var s = sess[0], a = parseTs(s.starts_at), b = parseTs(s.ends_at);
+    if (blank(s.record_id) || blank(s.room_id)) issues.push('Schedule row has a blank identifier');
+    if (isNaN(a) || isNaN(b)) issues.push('Invalid schedule timestamp');
+    else if (a >= b) issues.push('Schedule start is not before end');
+  }
+
+  var feeds = S.feeds.filter(function (f) { return f.session_id === c.session_id; });
+  if (feeds.length === 0) issues.push('Feed row missing for session ' + c.session_id);
+  else if (feeds.length > 1) issues.push('Duplicate feed rows for session ' + c.session_id);
+  else {
+    if (FEED_VALUES.indexOf(feeds[0].feed_state) < 0) issues.push('Unknown feed state "' + feeds[0].feed_state + '"');
+    if (isNaN(parseTs(feeds[0].as_of))) issues.push('Invalid feed as-of timestamp');
+    if (blank(feeds[0].record_id)) issues.push('Feed row has a blank identifier');
+  }
+
+  var erp = rowsFor(S.erp, c);
+  if (erp.length > 1) issues.push('Multiple ERP rows for this student-session');
+  else if (erp.length === 1) {
+    if (ERP_VALUES.indexOf(erp[0].status) < 0) issues.push('Unknown ERP status "' + erp[0].status + '"');
+    if (isNaN(parseTs(erp[0].snapshot_at))) issues.push('Invalid ERP snapshot timestamp');
+    if (blank(erp[0].record_id)) issues.push('ERP row has a blank identifier');
+  }
+
+  var apr = rowsFor(S.approvals, c);
+  if (apr.length > 1) issues.push('Duplicate or conflicting approval rows');
+  else if (apr.length === 1) {
+    if (APPROVAL_VALUES.indexOf(apr[0].approval_status) < 0) issues.push('Unknown approval status "' + apr[0].approval_status + '"');
+    else if (apr[0].approval_status === 'Approved' && blank(apr[0].approval_ref)) issues.push('Approved without an approval reference');
+    if (blank(apr[0].record_id)) issues.push('Approval row has a blank identifier');
+  }
+
+  rowsFor(S.punches, c).forEach(function (p) {
+    if (isNaN(parseTs(p.punch_at))) issues.push('Invalid device timestamp in ' + p.record_id);
+    if (blank(p.record_id)) issues.push('Device row has a blank identifier');
+  });
+  return issues;
+}
+
+/* =====================================================================
+   2. EVIDENCE EVALUATION
+   ===================================================================== */
+function evaluateEvidence(c, S) {
+  var issues = validateRelevantSources(c, S);
+  var sess = S.sessions.filter(function (s) { return s.session_id === c.session_id; });
+  var session = sess.length === 1 ? sess[0] : null;
+  var startMs = session ? parseTs(session.starts_at) : NaN;
+  var endMs = session ? parseTs(session.ends_at) : NaN;
+  var windowOk = !!session && !isNaN(startMs) && !isNaN(endMs) && startMs < endMs;
+
+  var punches = rowsFor(S.punches, c).map(function (p) {
+    var t = parseTs(p.punch_at);
+    return { record_id: p.record_id, device_id: p.device_id, at: p.punch_at, ms: t, valid: !isNaN(t),
+             inWindow: windowOk && !isNaN(t) && startMs <= t && t < endMs };   // start inclusive, end exclusive
+  }).sort(function (a, b) { return a.ms - b.ms; });
+  var inW = punches.filter(function (p) { return p.inWindow; }).length;
+  var outW = punches.filter(function (p) { return p.valid && !p.inWindow; }).length;
+
+  var erpRows = rowsFor(S.erp, c);
+  var erp = { status: 'Missing', record_id: null, snapshot_at: null };
+  if (erpRows.length === 1) {
+    erp = { status: ERP_VALUES.indexOf(erpRows[0].status) >= 0 ? erpRows[0].status : 'Invalid', record_id: erpRows[0].record_id, snapshot_at: erpRows[0].snapshot_at };
+  } else if (erpRows.length > 1) {
+    erp = { status: 'Invalid', record_id: erpRows.map(function (r) { return r.record_id; }).join(', '), snapshot_at: null };
+  }
+
+  var aprRows = rowsFor(S.approvals, c);
+  var approval = { status: 'None', ref: null, record_id: null, valid: false };
+  if (aprRows.length === 1) {
+    var a0 = aprRows[0], known = APPROVAL_VALUES.indexOf(a0.approval_status) >= 0;
+    approval = { status: known ? a0.approval_status : 'Invalid', ref: a0.approval_ref || null, record_id: a0.record_id,
+                 valid: known && a0.approval_status === 'Approved' && !blank(a0.approval_ref) };
+  } else if (aprRows.length > 1) {
+    approval = { status: 'Invalid', ref: null, record_id: aprRows.map(function (r) { return r.record_id; }).join(', '), valid: false };
+  }
+
+  var feedRows = S.feeds.filter(function (f) { return f.session_id === c.session_id; });
+  var feed = { state: 'Missing', as_of: null, record_id: null };
+  if (feedRows.length === 1) {
+    feed = { state: FEED_VALUES.indexOf(feedRows[0].feed_state) >= 0 ? feedRows[0].feed_state : 'Invalid', as_of: feedRows[0].as_of, record_id: feedRows[0].record_id };
+  } else if (feedRows.length > 1) {
+    feed = { state: 'Invalid', as_of: null, record_id: feedRows.map(function (r) { return r.record_id; }).join(', ') };
+  }
+
+  var claim = c.claim === 'student_disputes_absence';
+  var route;
+  if (issues.length) route = 'Source issue';                                        // 1
+  else if (feed.state === 'Pending') route = 'Feed pending';                        // 2
+  else if (feed.state === 'Unavailable') route = 'Feed unavailable';                // 3
+  else if (approval.status === 'Pending') route = 'Approval follow-up';             // 4
+  else if (approval.valid) route = 'Approved exception review';                     // 5
+  else if (inW > 0 && erp.status !== 'Present') route = 'Record mismatch';          // 6
+  else if (erp.status === 'Present' && inW === 0) route = 'Source issue';          // 7 unsupported Present
+  else if (claim) route = 'Dispute needs evidence';                                 // 8
+  else if (erp.status === 'Absent' && inW === 0 && outW > 0) route = 'Outside session window'; // 9
+  else if (erp.status === 'Present' && inW > 0) route = 'Matched';                  // 10
+  else if (erp.status === 'Absent' && punches.length === 0) route = 'No discrepancy detected'; // 11
+  else route = 'Source issue';                                                      // 12 remaining (missing ERP)
+
+  var unsupportedPresent = route === 'Source issue' && !issues.length && erp.status === 'Present';
+  var missingErpCheck = route === 'Source issue' && !issues.length && erp.status === 'Missing';
+  var correctionRequired = (route === 'Approved exception review' && erp.status !== 'Present') || route === 'Record mismatch';
+  return {
+    case_id: c.case_id, student_id: c.student_id, session_id: c.session_id,
+    issues: issues, session: session, windowOk: windowOk, startMs: startMs, endMs: endMs,
+    punches: punches, inWindowCount: inW, outWindowCount: outW,
+    erp: erp, approval: approval, feed: feed, claim: claim,
+    route: route, reviewRequired: NO_REVIEW_ROUTES.indexOf(route) < 0,
+    correctionRequired: correctionRequired,
+    sourceCheckTask: route === 'Dispute needs evidence' && erp.status === 'Missing',
+    unsupportedPresent: unsupportedPresent, missingErpCheck: missingErpCheck
+  };
+}
+
+/* =====================================================================
+   3. ROUTING (recommendation = source facts + current review state)
+   ===================================================================== */
+var DEFAULT_RS = { state: null, approvalVerified: false, approvalRefAcked: null, claimResolved: false,
+                   claimRationale: null, outcome: null, decisionRef: null, correctionRef: null, nextReview: null };
+function normRS(rs) { return Object.assign({}, DEFAULT_RS, rs || {}); }
+
+function factsLine(ev) {
+  var parts = [];
+  parts.push('Feed ' + ev.feed.state);
+  parts.push('ERP ' + (ev.erp.status === 'Missing' ? 'row missing' : ev.erp.status));
+  parts.push(ev.punches.length === 0 ? 'no device events' :
+    ev.inWindowCount + ' in-window and ' + ev.outWindowCount + ' outside-window device event(s)');
+  parts.push(ev.approval.status === 'None' ? 'no approval record' :
+    'approval ' + ev.approval.status + (ev.approval.ref ? ' (' + ev.approval.ref + ')' : ''));
+  parts.push(ev.claim ? 'student disputes absence' : 'no student claim');
+  return parts.join('; ') + '.';
+}
+function explain(ev) {
+  switch (ev.route) {
+    case 'Source issue':
+      if (ev.issues.length) return 'A source record relevant to this case is missing, duplicated or invalid: ' + ev.issues.join('; ') + '.';
+      if (ev.unsupportedPresent) return 'ERP shows Present but there is no in-window device event or valid approval to support it.';
+      return 'The ERP row is missing and no other rule explains the case. The missing source record needs checking.';
+    case 'Feed pending': return 'The feed for this session is still pending, so the other records may be incomplete. Nothing is concluded until posting is confirmed.';
+    case 'Feed unavailable': return 'The feed for this session is unavailable. A technical check is needed before the records can be compared.';
+    case 'Approval follow-up': return 'The feed is complete but the exception approval is still pending. A pending approval cannot substantiate an exception.';
+    case 'Approved exception review': return 'An approval with a reference is on record and the feed is complete. The reference needs verification' + (ev.erp.status !== 'Present' ? '; the ERP is ' + (ev.erp.status === 'Missing' ? 'missing' : 'Absent') + ', so a correction is required.' : '.');
+    case 'Record mismatch': return 'The feed is complete and a device event falls inside the session window, but ERP is ' + (ev.erp.status === 'Missing' ? 'missing' : 'Absent') + '. The source rows disagree.';
+    case 'Dispute needs evidence': return 'The student disputes the absence and the records do not settle it. Agreement between source rows does not resolve a claim.';
+    case 'Outside session window': return 'The only device event is outside the illustrative session window and ERP is Absent.';
+    case 'Matched': return 'An in-window device event and an ERP Present row agree. No review flag remains.';
+    case 'No discrepancy detected': return 'ERP is Absent and there is no device event, claim or approval. This does not prove the student was absent.';
+  }
+  return '';
+}
+function recommendNextAction(ev, rsIn) {
+  var rs = normRS(rsIn), meta = ROUTES[ev.route], flags = [];
+  var claimOpen = ev.claim && !rs.claimResolved;
+  var confirmed = !blank(rs.correctionRef);
+  if (claimOpen) flags.push({ kind: 'claim', text: 'Unresolved student claim: disputes absence. It blocks closure until a simulated outcome explicitly resolves it.' });
+  if (ev.claim && rs.claimResolved) flags.push({ kind: 'info', text: 'Claim recorded as resolved by a simulated, human-entered outcome (' + (rs.decisionRef || 'no ref') + ').' });
+  if ((ev.feed.state === 'Pending' || ev.feed.state === 'Unavailable') && ev.route !== 'Feed pending' && ev.route !== 'Feed unavailable')
+    flags.push({ kind: 'feed', text: 'Feed warning: feed is ' + ev.feed.state + '.' });
+  if (ev.approval.status === 'Pending' && ev.route !== 'Approval follow-up')
+    flags.push({ kind: 'approval', text: 'Approval follow-up: approval is still Pending and cannot substantiate an exception.' });
+  if (ev.route === 'Approved exception review' && ev.approval.valid)
+    flags.push({ kind: 'info', text: rs.approvalVerified ? 'Approval reference ' + ev.approval.ref + ' verified by reviewer (acknowledged).' : 'Approval reference ' + ev.approval.ref + ' not yet verified.' });
+  if (ev.correctionRequired && !confirmed) flags.push({ kind: 'correction', text: 'Correction required: ERP is ' + (ev.erp.status === 'Missing' ? 'missing' : ev.erp.status) + '. An authorised correction must be confirmed externally.' });
+  if (ev.correctionRequired && confirmed) flags.push({ kind: 'info', text: 'Simulated correction confirmation recorded (' + rs.correctionRef + '). The original ERP snapshot is unchanged.' });
+  if (ev.sourceCheckTask) flags.push({ kind: 'source', text: 'Secondary source-check task: the ERP row is missing; verify the source record.' });
+  var workflowState = rs.state || (ev.reviewRequired ? 'New' : 'No review needed');
+  var open = ev.reviewRequired && rs.state !== 'Completed';
+  return {
+    route: ev.route, step: meta.step, owner: meta.owner, explanation: explain(ev), facts: factsLine(ev),
+    flags: flags, claimOpen: claimOpen, reviewRequired: ev.reviewRequired, workflowState: workflowState,
+    open: open, correctionPending: open && ev.correctionRequired && !confirmed
+  };
+}
+
+/* =====================================================================
+   4. REVIEW ACTIONS (pure; caller commits the result)
+   ===================================================================== */
+/* Conflicts between a recorded outcome and the evidence. Used when recording and when completing. */
+function outcomeBlockers(ev, rs) {
+  var k = OUTCOME_KIND[rs.outcome], b = [];
+  if (!k) return b;
+  if (k === 'pending') b.push('The recorded outcome is a referral for further evidence. It is pending, so the case stays open until a final outcome is recorded.');
+  if (k === 'no_change' && ev.correctionRequired) b.push('Outcome "' + rs.outcome + '" conflicts with the required correction.');
+  if (k === 'no_change' && ev.approval.valid) b.push('Outcome "' + rs.outcome + '" conflicts with a valid approved exception.');
+  if (ev.route === 'Record mismatch' && k !== 'correction' && k !== 'pending') b.push('A record mismatch can only be completed with the "correction warranted" outcome.');
+  if (k === 'correction' && !ev.correctionRequired) b.push('The "correction warranted" outcome applies only where a correction is required.');
+  if (k === 'exception' && !ev.approval.valid) b.push('The "approved exception" outcome needs a valid approval reference.');
+  return b;
+}
+function closureBlockers(ev, rsIn) {
+  var rs = normRS(rsIn), b = [];
+  if (!ev.reviewRequired) b.push('This case needs no exception review.');
+  if (rs.state === 'Completed') b.push('Review is already completed.');
+  if (ev.issues.length) b.push('A structural source issue is unresolved.');
+  if (CLOSABLE_ROUTES.indexOf(ev.route) < 0) b.push('In this demo only the verified-approval and record-mismatch routes can be completed; this route stays open.');
+  if (ev.feed.state !== 'Complete') b.push('Feed is not Complete (' + ev.feed.state + ').');
+  if (ev.approval.status === 'Pending') b.push('Approval is still pending.');
+  if (ev.approval.valid && !rs.approvalVerified) b.push('Approval reference ' + ev.approval.ref + ' has not been verified.');
+  if (ev.claim && !rs.claimResolved) b.push('The student claim is unresolved.');
+  if (blank(rs.outcome) || blank(rs.decisionRef)) b.push('A simulated outcome with a decision reference has not been recorded.');
+  outcomeBlockers(ev, rs).forEach(function (m) { b.push(m); });
+  if (ev.correctionRequired && blank(rs.correctionRef)) b.push('The required correction has no simulated external confirmation reference.');
+  return b;
+}
+
+function applyReviewAction(c, ev, rsIn, a) {
+  var rs = normRS(rsIn), errs = [], def = ACTION_DEFS[a && a.type];
+  function fail(list) { return { ok: false, errors: list }; }
+  if (!def) return fail(['Unknown action.']);
+  function req(v, label) { if (blank(v) || v.trim().length > 600) errs.push(label + ' is required' + (blank(v) ? '.' : ' (max 600 characters).')); }
+  if (!ev.reviewRequired) return fail(['This case needs no exception review, so no action can be logged.']);
+  if (rs.state === 'Completed') return fail(['This review is already completed.']);
+
+  var type = a.type;
+  req(a.reviewer, 'Reviewer alias');
+  if (type !== 'recordOutcome') req(a.owner, 'Owner');
+  req(a.note, 'Note');
+  var nextMs = NaN;
+  if (def.next) {
+    nextMs = parseInputIST(a.next);
+    if (isNaN(nextMs)) errs.push('Next review date/time is required (IST).');
+    else if (nextMs <= DEMO_AS_OF) errs.push('Next review time must be later than the demo time (' + fmtDT(DEMO_AS_OF) + ').');
+  }
+
+  var newState = def.state, extra = {};
+  if (type === 'recheck' && ev.feed.state !== 'Pending') errs.push('Feed recheck applies only where the feed is Pending.');
+  if (type === 'followApproval' && ev.approval.status !== 'Pending') errs.push('Approval follow-up applies only where approval is Pending.');
+  if (type === 'verifyApproval') {
+    if (ev.issues.length || !ev.approval.valid) errs.push('Verification needs a valid Approved status with a nonblank approval reference.');
+    if (!a.ack) errs.push('Acknowledge the displayed approval reference before verifying.');
+    newState = ev.erp.status !== 'Present' ? 'Awaiting authorised correction' : rs.state;
+    extra.approvalRef = ev.approval.ref;
+  }
+  if (type === 'requestCorrection') {
+    var supported = ev.route === 'Record mismatch' || (ev.route === 'Approved exception review' && ev.approval.valid && rs.approvalVerified);
+    if (!supported || !ev.correctionRequired) errs.push('A correction request needs a supported record mismatch or a verified approval with an Absent/missing ERP row.');
+  }
+  if (type === 'recordOutcome') {
+    var kind = OUTCOME_KIND[(a.outcome || '').trim()], hasCorr = !blank(a.correctionRef);
+    if (blank(a.outcome)) errs.push('Select an outcome.');
+    else if (!kind) errs.push('Unknown outcome.');
+    req(a.decisionRef, 'Decision reference');
+    if (a.resolveClaim) {
+      if (!ev.claim) errs.push('There is no student claim to resolve on this case.');
+      if (blank(a.rationale)) errs.push('A rationale is required to record the claim as resolved.');
+      if (kind === 'pending') errs.push('A referral is pending and cannot resolve the student claim. The dispute stays open.');
+    }
+    if (kind) {
+      if (kind === 'pending' && hasCorr) errs.push('A referral is pending and cannot carry a correction confirmation reference.');
+      if (kind === 'no_change' && hasCorr) errs.push('"No change" conflicts with a correction confirmation reference.');
+      if (kind === 'no_change' && ev.approval.valid) errs.push('"No change" conflicts with a valid approved exception.');
+      if (kind === 'correction' && !ev.correctionRequired) errs.push('"Correction warranted" applies only where a correction is required.');
+      if (kind === 'exception' && !ev.approval.valid) errs.push('"Approved exception confirmed" needs a valid approval reference.');
+    }
+    if (hasCorr && !ev.correctionRequired) errs.push('A correction confirmation reference only applies where a correction is required.');
+    newState = rs.state;
+    extra.outcome = a.outcome; extra.decisionRef = a.decisionRef; extra.correctionRef = blank(a.correctionRef) ? null : a.correctionRef.trim();
+    extra.claimResolved = !!a.resolveClaim; extra.rationale = a.resolveClaim ? a.rationale : null;
+  }
+  if (type === 'complete') {
+    closureBlockers(ev, rs).forEach(function (m) { errs.push(m); });
+  }
+  if (errs.length) return fail(errs);
+
+  var next = normRS(rs);
+  next.state = newState;
+  if (def.next) next.nextReview = a.next;
+  if (type === 'verifyApproval') { next.approvalVerified = true; next.approvalRefAcked = ev.approval.ref; }
+  if (type === 'recordOutcome') {
+    next.outcome = a.outcome.trim(); next.decisionRef = a.decisionRef.trim();
+    /* The latest recorded disposition governs: it replaces any earlier correction reference and claim decision. */
+    next.correctionRef = blank(a.correctionRef) ? null : a.correctionRef.trim();
+    next.claimResolved = !!a.resolveClaim; next.claimRationale = a.resolveClaim ? a.rationale.trim() : null;
+  }
+  var entry = {
+    action: def.label, actionType: type, reviewer: a.reviewer.trim(), owner: blank(a.owner) ? '' : a.owner.trim(), note: a.note.trim(),
+    resultingState: next.state || (ev.reviewRequired ? 'New' : 'No review needed'),
+    nextReview: def.next ? a.next : null,
+    approvalRef: type === 'verifyApproval' ? ev.approval.ref : null,
+    outcome: type === 'recordOutcome' ? next.outcome : null,
+    decisionRef: type === 'recordOutcome' ? next.decisionRef : (type === 'complete' ? rs.decisionRef : null),
+    correctionRef: type === 'recordOutcome' && !blank(a.correctionRef) ? a.correctionRef.trim() : (type === 'complete' ? rs.correctionRef : null),
+    claimResolved: type === 'recordOutcome' ? !!a.resolveClaim : null,
+    rationale: type === 'recordOutcome' && a.resolveClaim ? a.rationale.trim() : null,
+    simulated: type === 'recordOutcome' || type === 'complete' || type === 'verifyApproval' || undefined
+  };
+  return { ok: true, errors: [], reviewState: next, entry: entry };
+}
+
+/* Commit helper shared by the UI and the self-checks. Mutates only the store it is given. */
+function performAction(store, caseId, action) {
+  var c = store.sources.cases.filter(function (x) { return x.case_id === caseId; })[0];
+  if (!c) return { ok: false, errors: ['Unknown case.'] };
+  var ev = evaluateEvidence(c, store.sources);
+  var res = applyReviewAction(c, ev, store.reviewStates[caseId], action);
+  if (!res.ok) return res;
+  var entry = Object.freeze(Object.assign({ id: 'ACT-' + pad(store.activities.length + 1, 4), caseId: caseId, at: action.at || new Date().toISOString() }, res.entry));
+  store.reviewStates[caseId] = res.reviewState;
+  store.activities.push(entry);
+  return { ok: true, entry: entry, reviewState: res.reviewState };
+}
+
+/* =====================================================================
+   5. SUMMARY
+   ===================================================================== */
+function deriveSummary(cases, S, reviewStates, activities) {
+  var open = 0, unresolved = 0, corr = 0;
+  cases.forEach(function (c) {
+    var ev = evaluateEvidence(c, S), rs = normRS(reviewStates[c.case_id]), rec = recommendNextAction(ev, rs);
+    if (rec.open) { open++; if (rec.correctionPending) corr++; }
+    if (ev.claim && !rs.claimResolved) unresolved++;
+  });
+  var ids = {};
+  activities.forEach(function (a) { ids[a.caseId] = true; });
+  return { openCases: open, unresolvedDisputes: unresolved, casesWithActivity: Object.keys(ids).length, activityEntries: activities.length, correctionsPending: corr };
+}
+
+/* =====================================================================
+   6. SCENARIO SOURCES AND PERSISTENCE
+   ===================================================================== */
+function buildSources(sb) {
+  var S = clone(FIXTURE);
+  if (sb.c06Erp === 'Present') S.erp.filter(function (r) { return r.record_id === 'ERP06'; })[0].status = 'Present';
+  if (sb.c03Approval === 'Pending') S.approvals.filter(function (r) { return r.record_id === 'APR03'; })[0].approval_status = 'Pending';
+  return S;
+}
+var store = { sources: null, reviewStates: {}, activities: [] };
+var scenario = { c06Erp: 'Absent', c03Approval: 'Approved' };
+function scenarioMode() { return scenario.c06Erp === 'Absent' && scenario.c03Approval === 'Approved' ? 'baseline' : 'sandbox'; }
+
+var persist = { backend: 'memory', blocked: false, corrupt: false, error: null, stale: false, rev: 0 };
+function probeStorage() {
+  try {
+    var k = STORAGE_KEY + '-probe';
+    window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k);
+    return true;
+  } catch (e) { return false; }
+}
+function snapshotForSave() {
+  return { schema: 1, fixture_version: FIXTURE.fixture_version, scenario: scenario, reviewStates: store.reviewStates, activities: store.activities };
+}
+function storedRev() {
+  try {
+    var raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw === null) return 0;
+    var d = JSON.parse(raw);
+    return d && typeof d.rev === 'number' ? d.rev : 0;
+  } catch (e) { return 0; }
+}
+/* Revision check: if another tab saved since this tab last loaded or saved, do not overwrite it. */
+function savePersist() {
+  if (persist.backend !== 'local' || persist.blocked || persist.stale) return;
+  var cur = storedRev();
+  if (cur !== persist.rev) { persist.stale = true; renderNotices(); return; }
+  var snap = snapshotForSave(); snap.rev = cur + 1;
+  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snap)); persist.rev = cur + 1; }
+  catch (e) { persist.backend = 'memory'; persist.error = 'Saving failed (' + (e && e.name) + ').'; }
+}
+function validSaved(d) {
+  if (!d || typeof d !== 'object' || d.schema !== 1 || d.fixture_version !== FIXTURE.fixture_version) return false;
+  if (!d.scenario || ['Absent', 'Present'].indexOf(d.scenario.c06Erp) < 0 || ['Approved', 'Pending'].indexOf(d.scenario.c03Approval) < 0) return false;
+  if (!d.reviewStates || typeof d.reviewStates !== 'object' || Array.isArray(d.reviewStates)) return false;
+  if (!Array.isArray(d.activities)) return false;
+  var ids = {};
+  for (var i = 0; i < d.activities.length; i++) {
+    var a = d.activities[i];
+    if (!a || typeof a.id !== 'string' || typeof a.caseId !== 'string' || typeof a.action !== 'string' || typeof a.at !== 'string' || ids[a.id]) return false;
+    ids[a.id] = true;
+  }
+  return savedStateIsConsistent(d);
+}
+/* Saved review states must be supported by the activity history and satisfy the closure rules. */
+function savedStateIsConsistent(d) {
+  var S = buildSources(d.scenario), ok = [null, 'Awaiting feed', 'Routed to IT', 'Awaiting approval', 'Awaiting evidence', 'Awaiting authorised correction', 'Completed'];
+  var byCase = {}, i;
+  for (i = 0; i < d.activities.length; i++) {
+    var a = d.activities[i];
+    if (!S.cases.some(function (c) { return c.case_id === a.caseId; })) return false;
+    (byCase[a.caseId] = byCase[a.caseId] || []).push(a);
+  }
+  for (var id in d.reviewStates) {
+    if (!Object.prototype.hasOwnProperty.call(d.reviewStates, id)) continue;
+    var c = S.cases.filter(function (x) { return x.case_id === id; })[0], rs = d.reviewStates[id];
+    if (!c || !rs || typeof rs !== 'object' || Array.isArray(rs)) return false;
+    var st = rs.state === undefined ? null : rs.state;
+    if (ok.indexOf(st) < 0) return false;
+    var acts = byCase[id] || [];
+    var has = function (t) { return acts.some(function (x) { return x.actionType === t; }); };
+    if (st !== null && !acts.length) return false;
+    if (rs.approvalVerified && !has('verifyApproval')) return false;
+    if (!blank(rs.outcome) && !has('recordOutcome')) return false;
+    if (st === 'Completed') {
+      if (!has('complete')) return false;
+      var ev = evaluateEvidence(c, S);
+      if (closureBlockers(ev, Object.assign({}, rs, { state: null })).length) return false;
+    }
+  }
+  return true;
+}
+function loadPersist() {
+  if (!probeStorage()) { persist.backend = 'memory'; return; }
+  persist.backend = 'local';
+  var raw;
+  try { raw = window.localStorage.getItem(STORAGE_KEY); } catch (e) { persist.backend = 'memory'; return; }
+  if (raw === null) return;
+  var d;
+  try { d = JSON.parse(raw); } catch (e) { d = null; }
+  if (!validSaved(d)) { persist.corrupt = true; persist.blocked = true; return; }
+  persist.rev = typeof d.rev === 'number' ? d.rev : 0;
+  scenario = { c06Erp: d.scenario.c06Erp, c03Approval: d.scenario.c03Approval };
+  store.reviewStates = d.reviewStates;
+  store.activities = d.activities.map(function (a) { return Object.freeze(a); });
+}
+function clearPersist() {
+  if (persist.backend === 'local') { try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ } }
+}
+
+/* =====================================================================
+   7. EXPORT
+   ===================================================================== */
+function buildExport() {
+  var S = store.sources;
+  return {
+    fixture_version: FIXTURE.fixture_version,
+    exported_at: new Date().toISOString(),
+    scenario_mode: scenarioMode(),
+    scenario_settings: clone(scenario),
+    synthetic: true,
+    summary: deriveSummary(S.cases, S, store.reviewStates, store.activities),
+    case_assessments: S.cases.map(function (c) {
+      var ev = evaluateEvidence(c, S), rec = recommendNextAction(ev, store.reviewStates[c.case_id]);
+      return { case_id: c.case_id, student_id: c.student_id, session_id: c.session_id, route: rec.route, workflow_state: rec.workflowState,
+               review_required: rec.reviewRequired, open: rec.open, suggested_step: rec.step, suggested_owner: rec.owner,
+               feed_state: ev.feed.state, erp_status: ev.erp.status, approval_status: ev.approval.status, approval_ref: ev.approval.ref,
+               device_events: ev.punches.map(function (p) { return { record_id: p.record_id, at: p.at, in_window: p.inWindow }; }),
+               claim_unresolved: rec.claimOpen, correction_pending: rec.correctionPending,
+               source_issues: ev.issues, flags: rec.flags.map(function (f) { return f.text; }) };
+    }),
+    review_states: clone(store.reviewStates),
+    activities: clone(store.activities)
+  };
+}
+
+/* =====================================================================
+   8. SELF-CHECKS (isolated stores; never touch the live app state)
+   ===================================================================== */
+function runSelfChecks() {
+  var checks = [], totalA = 0, failedA = 0;
+  var before = JSON.stringify(snapshotForSave()) + '|' + ui.selected + '|' + JSON.stringify(summaryNow()) + '|' + safeGetStored();
+  var baseJSON = JSON.stringify(FIXTURE);
+  var NEXT = '2026-12-11T11:00', AT = '2026-12-10T11:05:00+05:30';
+
+  function newStore(mut) { var S = clone(FIXTURE); if (mut) mut(S); return { sources: S, reviewStates: {}, activities: [] }; }
+  function rt(st, id) {
+    var c = st.sources.cases.filter(function (x) { return x.case_id === id; })[0];
+    var ev = evaluateEvidence(c, st.sources);
+    return { c: c, ev: ev, rec: recommendNextAction(ev, st.reviewStates[id]) };
+  }
+  function act(st, id, type, extra) {
+    return performAction(st, id, Object.assign({ type: type, reviewer: 'rev-a', owner: 'Programme Office', note: 'Synthetic check note', next: NEXT, at: AT }, extra || {}));
+  }
+  function sum(st) { return deriveSummary(st.sources.cases, st.sources, st.reviewStates, st.activities); }
+  function find(S, list, rid) { return S[list].filter(function (r) { return r.record_id === rid; })[0]; }
+  function approveFlow(st, id, extraOutcome) {
+    var r = [];
+    r.push(act(st, id, 'verifyApproval', { ack: true }));
+    r.push(act(st, id, 'recordOutcome', Object.assign({ outcome: OUTCOMES[2], decisionRef: 'SIM-DEC-1', note: 'Synthetic outcome' }, extraOutcome || {})));
+    return r;
+  }
+
+  function check(name, expected, fn) {
+    var as = [];
+    function A(label, actual, exp) {
+      var pass = JSON.stringify(actual) === JSON.stringify(exp);
+      as.push({ label: label, actual: actual, expected: exp, pass: pass });
+    }
+    try { fn(A); } catch (e) { as.push({ label: 'exception', actual: String(e), expected: 'no exception', pass: false }); }
+    var ok = as.length > 0 && as.every(function (x) { return x.pass; });
+    totalA += as.length; failedA += as.filter(function (x) { return !x.pass; }).length;
+    checks.push({ name: name, expected: expected, as: as, pass: ok });
+  }
+
+  check('C01', 'Matched; exact start accepted; excluded from open queue', function (A) {
+    var st = newStore(), r = rt(st, 'C01');
+    A('route', r.rec.route, 'Matched');
+    A('punch at exact start in window', r.ev.punches[0].inWindow, true);
+    A('open', r.rec.open, false);
+    A('open list excludes C01', st.sources.cases.filter(function (c) { return rt(st, c.case_id).rec.open; }).map(function (c) { return c.case_id; }).indexOf('C01'), -1);
+  });
+  check('C02', 'Feed pending; missing ERP distinct from Absent', function (A) {
+    var r = rt(newStore(), 'C02');
+    A('route', r.rec.route, 'Feed pending'); A('ERP status', r.ev.erp.status, 'Missing'); A('missing != Absent', r.ev.erp.status !== 'Absent', true);
+  });
+  check('C03', 'Approved exception review; AP03 visible; correction required', function (A) {
+    var r = rt(newStore(), 'C03');
+    A('route', r.rec.route, 'Approved exception review'); A('approval ref', r.ev.approval.ref, 'AP03'); A('correction required', r.ev.correctionRequired, true);
+  });
+  check('C04', 'Dispute needs evidence; claim remains unresolved', function (A) {
+    var r = rt(newStore(), 'C04');
+    A('route', r.rec.route, 'Dispute needs evidence'); A('claim open', r.rec.claimOpen, true);
+  });
+  check('C05', 'Outside session window; exact end excluded', function (A) {
+    var r = rt(newStore(), 'C05');
+    A('route', r.rec.route, 'Outside session window'); A('punch at exact end in window', r.ev.punches[0].inWindow, false);
+  });
+  check('C06', 'Record mismatch; two punches produce one case', function (A) {
+    var st = newStore(), r = rt(st, 'C06');
+    A('route', r.rec.route, 'Record mismatch'); A('punch count', r.ev.punches.length, 2);
+    A('cases for ST06', st.sources.cases.filter(function (c) { return c.student_id === 'ST06'; }).length, 1);
+  });
+  check('C07', 'Feed unavailable; routing to IT leaves it open', function (A) {
+    var st = newStore(), r = rt(st, 'C07');
+    A('route', r.rec.route, 'Feed unavailable');
+    var res = act(st, 'C07', 'routeIT');
+    A('action ok', res.ok, true);
+    var r2 = rt(st, 'C07');
+    A('state', r2.rec.workflowState, 'Routed to IT'); A('still open', r2.rec.open, true);
+  });
+  check('Initial counters', 'Six open, one unresolved dispute, zero activity, two corrections pending', function (A) {
+    A('summary', sum(newStore()), { openCases: 6, unresolvedDisputes: 1, casesWithActivity: 0, activityEntries: 0, correctionsPending: 2 });
+  });
+  check('C03 verify + C04 request', 'Six open, two cases with activity, two entries, one unresolved dispute, two corrections pending', function (A) {
+    var st = newStore();
+    A('verify ok', act(st, 'C03', 'verifyApproval', { ack: true }).ok, true);
+    A('request ok', act(st, 'C04', 'requestEvidence').ok, true);
+    A('summary', sum(st), { openCases: 6, unresolvedDisputes: 1, casesWithActivity: 2, activityEntries: 2, correctionsPending: 2 });
+    A('C03 state', rt(st, 'C03').rec.workflowState, 'Awaiting authorised correction');
+    A('C04 claim still open', rt(st, 'C04').rec.claimOpen, true);
+  });
+  check('Repeat evidence request', 'Entry count increases; cases-with-activity unchanged', function (A) {
+    var st = newStore(); act(st, 'C04', 'requestEvidence');
+    var s1 = sum(st); act(st, 'C04', 'requestEvidence', { note: 'Second request' }); var s2 = sum(st);
+    A('entries', [s1.activityEntries, s2.activityEntries], [1, 2]);
+    A('cases with activity', [s1.casesWithActivity, s2.casesWithActivity], [1, 1]);
+    A('first entry preserved', st.activities[0].note, 'Synthetic check note');
+  });
+  check('Incompatible outcomes rejected', 'Blank, no-change with correction, and referral with correction or resolved claim are all refused', function (A) {
+    var st = newStore(); act(st, 'C03', 'verifyApproval', { ack: true });
+    A('blank outcome', act(st, 'C03', 'recordOutcome', { outcome: '', decisionRef: 'D1' }).ok, false);
+    A('no change + correction ref', act(st, 'C03', 'recordOutcome', { outcome: OUTCOMES[0], decisionRef: 'D1', correctionRef: 'X1' }).ok, false);
+    A('no change on valid approval', act(st, 'C03', 'recordOutcome', { outcome: OUTCOMES[0], decisionRef: 'D1' }).ok, false);
+    A('referral + correction ref (C06)', act(st, 'C06', 'recordOutcome', { outcome: OUTCOMES[3], decisionRef: 'D1', correctionRef: 'X1' }).ok, false);
+    A('referral cannot resolve claim (C04)', act(st, 'C04', 'recordOutcome', { outcome: OUTCOMES[3], decisionRef: 'D1', resolveClaim: true, rationale: 'r' }).ok, false);
+    A('nothing logged by refused actions', st.activities.length, 1);
+  });
+  check('Referral leaves case and dispute open', 'A referral is recorded as pending; counters unchanged and completion blocked', function (A) {
+    var st = newStore();
+    A('referral ok', act(st, 'C04', 'recordOutcome', { outcome: OUTCOMES[3], decisionRef: 'D2' }).ok, true);
+    A('summary', sum(st), { openCases: 6, unresolvedDisputes: 1, casesWithActivity: 1, activityEntries: 1, correctionsPending: 2 });
+    A('complete refused', act(st, 'C04', 'complete').ok, false);
+  });
+  check('Valid C03 completion', 'Approval outcome with references completes; original ERP snapshot stays Absent', function (A) {
+    var st = newStore(), r = approveFlow(st, 'C03', { correctionRef: 'SIM-CORR-1' });
+    A('verify and outcome ok', r.map(function (x) { return x.ok; }), [true, true]);
+    A('complete ok', act(st, 'C03', 'complete').ok, true);
+    A('C03 state', rt(st, 'C03').rec.workflowState, 'Completed');
+    A('ERP still Absent', rt(st, 'C03').ev.erp.status, 'Absent');
+    A('open cases', sum(st).openCases, 5);
+  });
+  check('Pending approval', 'Approval follow-up, never silently Matched', function (A) {
+    var st = newStore(function (S) { find(S, 'approvals', 'APR03').approval_status = 'Pending'; });
+    var r = rt(st, 'C03');
+    A('route', r.rec.route, 'Approval follow-up'); A('not matched', r.rec.route !== 'Matched', true);
+  });
+  check('Approved without reference', 'Source issue; verification/completion rejected', function (A) {
+    var st = newStore(function (S) { find(S, 'approvals', 'APR03').approval_ref = ' '; });
+    A('route', rt(st, 'C03').rec.route, 'Source issue');
+    A('verify rejected', act(st, 'C03', 'verifyApproval', { ack: true }).ok, false);
+    A('complete rejected', act(st, 'C03', 'complete').ok, false);
+    A('no activity', st.activities.length, 0);
+  });
+  check('Approval and pending feed', 'Feed primary; approval still visible; completion rejected', function (A) {
+    var st = newStore(function (S) { find(S, 'feeds', 'FEED01').feed_state = 'Pending'; });
+    var r = rt(st, 'C03');
+    A('route', r.rec.route, 'Feed pending'); A('approval ref visible', r.ev.approval.ref, 'AP03');
+    A('complete rejected', act(st, 'C03', 'complete').ok, false);
+  });
+  check('Missing schedule', 'Source issue; claim preserved', function (A) {
+    var st = newStore(function (S) { S.sessions = S.sessions.filter(function (s) { return s.session_id !== 'S101'; }); });
+    var r = rt(st, 'C04');
+    A('route', r.rec.route, 'Source issue'); A('claim preserved', r.rec.claimOpen, true);
+  });
+  check('Invalid timestamp', 'Source issue, not guessed attendance', function (A) {
+    var st = newStore(function (S) { find(S, 'punches', 'DEV01').punch_at = '2026-13-45T99:00:00+05:30'; });
+    var r = rt(st, 'C01');
+    A('route', r.rec.route, 'Source issue'); A('not matched', r.rec.route !== 'Matched', true);
+  });
+  check('Duplicate ERP rows (same or different values)', 'Source issue', function (A) {
+    var same = newStore(function (S) { S.erp.push({ record_id: 'ERP03X', student_id: 'ST03', session_id: 'S101', status: 'Absent', snapshot_at: '2026-12-10T11:00:00+05:30' }); });
+    var diff = newStore(function (S) { S.erp.push({ record_id: 'ERP03Y', student_id: 'ST03', session_id: 'S101', status: 'Present', snapshot_at: '2026-12-10T11:00:00+05:30' }); });
+    A('same values', rt(same, 'C03').rec.route, 'Source issue'); A('different values', rt(diff, 'C03').rec.route, 'Source issue');
+  });
+  check('Present without valid evidence', 'Source issue', function (A) {
+    var st = newStore(function (S) { S.punches = S.punches.filter(function (p) { return p.record_id !== 'DEV01'; }); });
+    var r = rt(st, 'C01');
+    A('route', r.rec.route, 'Source issue'); A('unsupported Present flagged', r.ev.unsupportedPresent, true);
+  });
+  check('Missing ERP, disputed absence, no punch', 'Dispute needs evidence plus source-check task', function (A) {
+    var st = newStore(function (S) { S.erp = S.erp.filter(function (r) { return r.record_id !== 'ERP04'; }); });
+    var r = rt(st, 'C04');
+    A('route', r.rec.route, 'Dispute needs evidence'); A('source-check task', r.ev.sourceCheckTask, true);
+    A('source flag shown', r.rec.flags.some(function (f) { return f.kind === 'source'; }), true);
+  });
+  check('Pending feed and dispute', 'Feed route plus unresolved claim', function (A) {
+    var st = newStore(function (S) { find(S, 'feeds', 'FEED01').feed_state = 'Pending'; });
+    var r = rt(st, 'C04');
+    A('route', r.rec.route, 'Feed pending'); A('claim open', r.rec.claimOpen, true);
+  });
+  check('Present + valid punch + dispute', 'Dispute remains open', function (A) {
+    var st = newStore(function (S) { S.cases.filter(function (c) { return c.case_id === 'C01'; })[0].claim = 'student_disputes_absence'; });
+    var r = rt(st, 'C01');
+    A('route', r.rec.route, 'Dispute needs evidence'); A('open', r.rec.open, true); A('claim open', r.rec.claimOpen, true);
+  });
+  check('Approved reference + dispute', 'No automatic closure', function (A) {
+    var st = newStore(function (S) { S.cases.filter(function (c) { return c.case_id === 'C03'; })[0].claim = 'student_disputes_absence'; });
+    var r = rt(st, 'C03');
+    A('route', r.rec.route, 'Approved exception review'); A('dispute flag', r.rec.claimOpen, true);
+    approveFlow(st, 'C03', { correctionRef: 'SIM-CORR-1' });
+    A('complete rejected while claim unresolved', act(st, 'C03', 'complete').ok, false);
+    A('not completed', rt(st, 'C03').rec.workflowState === 'Completed', false);
+  });
+  check('C06 sandbox Present', 'Matched; open count drops by one in fresh scenario', function (A) {
+    var base = sum(newStore());
+    var sb = newStore(function (S) { find(S, 'erp', 'ERP06').status = 'Present'; });
+    A('C06 route', rt(sb, 'C06').rec.route, 'Matched');
+    A('open count', [base.openCases, sum(sb).openCases], [6, 5]);
+  });
+  check('Approval verified, correction unconfirmed', 'Completion rejected; correction remains pending', function (A) {
+    var st = newStore();
+    act(st, 'C03', 'verifyApproval', { ack: true });
+    act(st, 'C03', 'recordOutcome', { outcome: OUTCOMES[2], decisionRef: 'SIM-DEC-1', note: 'Outcome only' });
+    A('complete rejected', act(st, 'C03', 'complete').ok, false);
+    A('correction pending', rt(st, 'C03').rec.correctionPending, true);
+    A('outcome alone not a confirmation', rt(st, 'C03').ev.correctionRequired && !rt(st, 'C03').rec.flags.some(function (f) { return /confirmation recorded/.test(f.text); }), true);
+  });
+  check('Valid C03 flow to completion', 'Completion allowed; original ERP still Absent; history retained', function (A) {
+    var st = newStore();
+    approveFlow(st, 'C03', { correctionRef: 'SIM-CORR-1' });
+    var res = act(st, 'C03', 'complete', { note: 'Closing synthetic review' });
+    A('complete ok', res.ok, true);
+    var r = rt(st, 'C03');
+    A('state', r.rec.workflowState, 'Completed'); A('original ERP status', r.ev.erp.status, 'Absent');
+    A('history entries', st.activities.length, 3);
+    A('corrections pending after', sum(st).correctionsPending, 1);
+    A('repeat completion rejected', act(st, 'C03', 'complete').ok, false);
+  });
+  check('Missing reviewer / reference', 'Relevant action rejected without state mutation', function (A) {
+    var st = newStore(), snap = JSON.stringify(st);
+    A('blank reviewer', act(st, 'C03', 'verifyApproval', { ack: true, reviewer: '  ' }).ok, false);
+    A('no acknowledgement', act(st, 'C03', 'verifyApproval', { ack: false }).ok, false);
+    A('outcome without decision ref', act(st, 'C03', 'recordOutcome', { outcome: OUTCOMES[0], decisionRef: '' }).ok, false);
+    A('next review not after demo time', act(st, 'C07', 'routeIT', { next: '2026-12-10T10:00' }).ok, false);
+    A('recheck on non-pending feed', act(st, 'C07', 'recheck').ok, false);
+    A('claim resolution without rationale', act(st, 'C04', 'recordOutcome', { outcome: OUTCOMES[0], decisionRef: 'D1', resolveClaim: true, rationale: '' }).ok, false);
+    A('state unchanged', JSON.stringify(st), snap);
+  });
+  check('Review logging leaves sources unchanged', 'Baseline source JSON unchanged', function (A) {
+    var st = newStore(), srcBefore = JSON.stringify(st.sources);
+    act(st, 'C03', 'verifyApproval', { ack: true }); act(st, 'C04', 'requestEvidence'); act(st, 'C07', 'routeIT');
+    A('working copy sources', JSON.stringify(st.sources), srcBefore);
+    A('frozen baseline fixture', JSON.stringify(FIXTURE), baseJSON);
+  });
+  check('Self-check execution', 'Does not change application state or storage', function (A) {
+    var after = JSON.stringify(snapshotForSave()) + '|' + ui.selected + '|' + JSON.stringify(summaryNow()) + '|' + safeGetStored();
+    A('live state/storage identical', after === before, true);
+  });
+
+  return { checks: checks, totalAssertions: totalA, failedAssertions: failedA, passedChecks: checks.filter(function (c) { return c.pass; }).length };
+}
+function safeGetStored() { try { return window.localStorage.getItem(STORAGE_KEY); } catch (e) { return 'unavailable'; } }
+
+/* =====================================================================
+   9. UI STATE AND DOM HELPERS
+   ===================================================================== */
+var ui = {
+  filter: 'open', search: '', selected: null, formMsg: null, utilMsg: null, confirm: null,
+  noteText: '', noteMsg: null, checksResult: null,
+  form: null, reviewer: '', mode: 'simple', tab: 'evidence', actionOpen: false, flash: null, detailEmpty: null
+};
+function el(tag, props) {
+  var n = document.createElement(tag);
+  if (props) Object.keys(props).forEach(function (k) {
+    var v = props[k];
+    if (v === null || v === undefined || v === false) return;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.indexOf('on') === 0) n.addEventListener(k.slice(2), v);
+    else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'selected') n[k] = v;
+    else n.setAttribute(k, v === true ? '' : v);
+  });
+  for (var i = 2; i < arguments.length; i++) append(n, arguments[i]);
+  return n;
+}
+function append(n, k) {
+  if (k === null || k === undefined || k === false) return;
+  if (Array.isArray(k)) { k.forEach(function (x) { append(n, x); }); return; }
+  n.appendChild(typeof k === 'object' ? k : document.createTextNode(String(k)));
+}
+function $(id) { return document.getElementById(id); }
+function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+function routeClass(r) {
+  if (r === 'Matched' || r === 'No discrepancy detected') return 'b-ok';
+  if (r === 'Feed pending' || r === 'Approval follow-up') return 'b-amber';
+  if (r === 'Source issue' || r === 'Feed unavailable') return 'b-red';
+  return 'b-info';
+}
+function stateClass(s) { return s === 'Completed' ? 'b-ok' : (s === 'New' || s === 'No review needed') ? 'b-grey' : 'b-amber'; }
+function badge(text, cls) { return el('span', { class: 'badge ' + cls, text: text }); }
+function ref(t) { return el('span', { class: 'ref', text: t }); }
+function summaryNow() { return deriveSummary(store.sources.cases, store.sources, store.reviewStates, store.activities); }
+function caseById(id) { return store.sources.cases.filter(function (c) { return c.case_id === id; })[0]; }
+function assess(c) { var ev = evaluateEvidence(c, store.sources); return { c: c, ev: ev, rec: recommendNextAction(ev, store.reviewStates[c.case_id]) }; }
+
+/* =====================================================================
+   10. RENDERING
+   ===================================================================== */
+function sevClass(r) {
+  if (r === 'Source issue' || r === 'Feed unavailable') return 'sev-red';
+  if (r === 'Feed pending' || r === 'Approval follow-up') return 'sev-amber';
+  if (r === 'Matched' || r === 'No discrepancy detected') return 'sev-ok';
+  return 'sev-info';
+}
+function renderNotices() {
+  var n = $('persist-notice'); clear(n);
+  if (persist.stale) {
+    n.appendChild(el('div', { class: 'notice err', role: 'alert' },
+      'This tab is out of date: another tab has changed the saved review log. Reload to see the latest log before logging more actions. Nothing from this tab will overwrite it. ',
+      el('button', { type: 'button', id: 'btn-reload-latest', onclick: function () { window.location.reload(); } }, 'Reload latest')));
+  } else if (persist.corrupt) {
+    n.appendChild(el('div', { class: 'notice err', role: 'alert' },
+      'Saved review state in this browser is malformed or from an incompatible version, so it was ignored and nothing is being saved. ',
+      el('button', { type: 'button', id: 'btn-safe-reset', onclick: function () { doReset(true); } }, 'Reset saved state')));
+  } else if (persist.backend !== 'local') {
+    n.appendChild(el('div', { class: 'notice warn' }, 'Browser storage is unavailable: review activity is kept in memory for this tab only and will be lost on refresh. The workflow still works.' + (persist.error ? ' ' + persist.error : '')));
+  } else if (!isSimple()) {
+    n.appendChild(el('div', { class: 'notice' }, 'Review state is saved in this browser (localStorage) where allowed. Persistence from a local file is not guaranteed in every browser.'));
+  }
+  var sb = $('sandbox-banner'); clear(sb);
+  if (scenarioMode() === 'sandbox') {
+    sb.appendChild(el('div', { class: 'sandbox-banner', role: 'status' }, 'Sandbox scenario active: sources are an isolated modified copy (C06 ERP: ' + scenario.c06Erp + '; C03 approval: ' + scenario.c03Approval + '). Review state is separate from the baseline demo.'));
+  }
+}
+function isSimple() { return ui.mode === 'simple'; }
+function renderSummary() {
+  var s = summaryNow(), box = $('summary'); clear(box);
+  box.className = 'summary' + (isSimple() ? ' slim' : '');
+  [['Open review cases', s.openCases, 'a-navy'], ['Unresolved disputes', s.unresolvedDisputes, 'a-amber'], ['Cases with activity', s.casesWithActivity, 'a-teal'],
+   ['Activity entries', s.activityEntries, 'a-grey'], ['Corrections pending', s.correctionsPending, 'a-amber']].forEach(function (x) {
+    box.appendChild(el('div', { class: 'stat ' + x[2] + (x[1] === 0 ? ' zero' : '') }, el('div', { class: 'n', text: String(x[1]) }), el('div', { class: 'l', text: x[0] })));
+  });
+}
+var FILTERS = [['open', 'Open'], ['disputed', 'Disputed'], ['feed', 'Feed issues'], ['all', 'All samples']];
+function matchesFilter(a, f) {
+  if (f === 'open') return a.rec.open;
+  if (f === 'disputed') return a.ev.claim;
+  if (f === 'feed') return a.ev.feed.state !== 'Complete';
+  return true;
+}
+function renderFilters() {
+  var f = $('filters'); clear(f);
+  var all = store.sources.cases.map(assess);
+  FILTERS.forEach(function (x) {
+    var n = all.filter(function (a) { return matchesFilter(a, x[0]); }).length;
+    f.appendChild(el('button', { type: 'button', 'aria-pressed': ui.filter === x[0] ? 'true' : 'false', onclick: function () { ui.filter = x[0]; renderFilters(); renderQueue(); syncSelectionToSearch(); var p = document.querySelector('#filters [aria-pressed="true"]'); if (p) p.focus(); } },
+      x[1], el('span', { class: 'cnt', text: String(n) })));
+  });
+}
+function queueMatches(a) {
+  if (!matchesFilter(a, ui.filter)) return false;
+  var q = ui.search.trim().toLowerCase();
+  if (q && a.c.case_id.toLowerCase().indexOf(q) < 0 && a.c.student_id.toLowerCase().indexOf(q) < 0) return false;
+  return true;
+}
+function renderQueue() {
+  var ul = $('queue'); clear(ul);
+  var list = store.sources.cases.map(assess).filter(queueMatches);
+  if (!list.length) {
+    var msg = ui.search.trim() ? 'No cases match "' + ui.search.trim() + '" in this filter.' :
+      ui.filter === 'open' ? 'No open review cases. Choose "All samples" to see matched controls.' : 'No cases match this filter.';
+    ul.appendChild(el('li', { class: 'empty', role: 'status' }, msg));
+    return;
+  }
+  var simple = isSimple();
+  list.forEach(function (a) {
+    var sess = a.ev.session, st = a.rec.workflowState;
+    var showState = !simple || (st !== 'New' && st !== 'No review needed');
+    ul.appendChild(el('li', null, el('button', {
+      type: 'button', class: 'qitem ' + sevClass(a.rec.route), 'data-case': a.c.case_id, 'aria-current': ui.selected === a.c.case_id ? 'true' : 'false',
+      onclick: function (e) { selectCase(a.c.case_id, e.detail === 0); }
+    },
+      el('div', { class: 'q1' }, el('span', null, el('span', { class: 'qid', text: a.c.case_id }), el('span', { class: 'qstud', text: a.c.student_id })),
+        a.rec.claimOpen ? badge('Disputed', 'b-amber') : null),
+      el('div', { class: 'q2' }, badge(a.rec.route, routeClass(a.rec.route)), simple && showState ? badge(st, stateClass(st)) : null),
+      simple ? null : el('div', { class: 'q3' }, el('span', { text: a.c.session_id + (sess ? ' · ' + sess.room_id : '') }), showState ? badge(st, stateClass(st)) : null))));
+  });
+}
+
+function tile(k, v, meta) {
+  if (!meta) return el('div', { class: 'tile' }, el('div', { class: 'tk', text: k }), el('div', { class: 'tv' }, v));
+  return el('details', { class: 'tile', open: !isSimple() },
+    el('summary', null, el('span', { class: 'tk', text: k }), el('span', { class: 'tv' }, v)),
+    el('div', { class: 'tm' }, meta));
+}
+function progressedState(a) {
+  var rs = normRS(store.reviewStates[a.c.case_id]);
+  return rs.approvalVerified || !blank(rs.outcome) || rs.state === 'Completed';
+}
+function currentStepText(a) {
+  var rs = normRS(store.reviewStates[a.c.case_id]);
+  if (!a.rec.reviewRequired || !progressedState(a)) return a.rec.step;
+  return rs.state === 'Completed' ? 'Review completed' : ACTION_DEFS[defaultActionFor(a)].label;
+}
+function currentWhy(a) {
+  var rs = normRS(store.reviewStates[a.c.case_id]), ev = a.ev;
+  if (ev.route === 'Approved exception review' && rs.approvalVerified && rs.state !== 'Completed')
+    return 'An approval with a reference is on record and the feed is complete. The reference ' + ev.approval.ref + ' has been verified' +
+      (ev.erp.status !== 'Present' && blank(rs.correctionRef) ? '; the ERP is ' + (ev.erp.status === 'Missing' ? 'missing' : 'Absent') + ', so a correction is still required.' : '.');
+  if (rs.state === 'Completed') return 'This review is completed. The original source records are unchanged and the history is retained.';
+  return a.rec.explanation;
+}
+function renderHero(a) {
+  var c = a.c, rec = a.rec, ev = a.ev, rs = normRS(store.reviewStates[c.case_id]), simple = isSimple();
+  var card = el('div', { class: 'card hero ' + sevClass(rec.route), id: 'hero' });
+  card.appendChild(el('div', { class: 'hero-top' },
+    el('div', null, el('button', { type: 'button', class: 'back-queue', id: 'btn-back-queue', onclick: backToQueue }, '← Back to queue'),
+      el('h2', { id: 'case-heading', tabindex: '-1', text: 'Case ' + c.case_id }),
+      el('div', { class: 'hero-sub', text: 'Student ' + c.student_id + ' · Session ' + c.session_id + (ev.session ? ' · ' + ev.session.room_id : '') + (simple ? '' : ' · intake ' + fmtDT(parseTs(c.intake_at))) })),
+    el('div', null, badge(rec.workflowState, stateClass(rec.workflowState)))));
+  card.appendChild(el('div', { style: 'margin-top:10px' }, badge(rec.route, routeClass(rec.route) + ' lg')));
+  if (rec.claimOpen) card.appendChild(el('div', { class: 'claim', role: 'note' }, 'Unresolved claim: the student disputes this absence.'));
+  var sug = defaultActionFor(a), canAct = rec.reviewRequired && rs.state !== 'Completed';
+  card.appendChild(el('div', { class: 'next' }, el('span', { class: 'k', text: 'Next step' }), el('span', { class: 'v', text: currentStepText(a) }),
+    rec.owner !== 'None' ? el('span', { class: 'chip', text: 'Owner: ' + rec.owner }) : null,
+    simple && canAct ? el('button', { type: 'button', class: 'primary', id: 'btn-primary-action', onclick: function () { openAction(sug); } }, ACTION_DEFS[sug].label + ' →') : null));
+  card.appendChild(el('p', { class: 'why', text: currentWhy(a) }));
+  if (rec.flags.length) {
+    card.appendChild(el('div', { class: 'flagrow' }, rec.flags.filter(function (f) { return f.kind !== 'claim'; }).map(function (f) { return el('span', { class: 'flag' + (f.kind === 'info' ? ' info' : ''), text: f.text }); })));
+  }
+  if (!simple) card.appendChild(el('details', { class: 'flat' }, el('summary', { text: 'Triggering facts' }), el('p', { class: 'hint', text: rec.facts })));
+  if (rec.reviewRequired) { var st = renderStepper(a); if (st) card.appendChild(st); }
+  return card;
+}
+function renderEvidence(a) {
+  var ev = a.ev, rs = normRS(store.reviewStates[a.c.case_id]), simple = isSimple();
+  var card = el('div', { class: 'card', id: 'evidence-card' }, el('h2', { text: 'Evidence' }));
+  if (simple) card.appendChild(el('p', { class: 'hint', text: 'Click a tile for record references and times.' }));
+  var grid = el('div', { class: 'ev-grid', style: 'margin-top:10px' });
+  if (ev.session) grid.appendChild(tile('Scheduled', ev.session.room_id + ' · ' + fmtClock(ev.startMs) + '–' + fmtClock(ev.endMs) + ' IST',
+    [ref(ev.session.record_id), ' Illustrative window pending policy confirmation; start included, end excluded.']));
+  else grid.appendChild(tile('Scheduled', badge('Schedule missing or duplicated', 'b-red')));
+  grid.appendChild(tile('Feed', badge(ev.feed.state, ev.feed.state === 'Complete' ? 'b-ok' : ev.feed.state === 'Pending' ? 'b-amber' : 'b-red'),
+    [ev.feed.as_of ? 'as of ' + fmtDT(parseTs(ev.feed.as_of)) + ' ' : '', ref(ev.feed.record_id || '')]));
+  var erpMeta = ev.erp.status === 'Missing' ? 'No ERP record for this student-session. Not the same as Absent.' :
+    [ref(ev.erp.record_id || ''), ev.erp.snapshot_at ? ' original snapshot ' + fmtDT(parseTs(ev.erp.snapshot_at)) : ''];
+  var erpTile = tile('ERP status', badge(ev.erp.status === 'Missing' ? 'Missing row' : ev.erp.status, ev.erp.status === 'Missing' ? 'b-amber' : ev.erp.status === 'Invalid' ? 'b-red' : 'b-grey'), erpMeta);
+  if (ev.correctionRequired && !blank(rs.correctionRef)) {
+    erpTile.appendChild(el('div', { class: 'tm' }, el('span', { class: 'sim', text: 'SIMULATED' }), ' Correction confirmation ', ref(rs.correctionRef), '. Original snapshot unchanged.'));
+    if (simple) erpTile.open = true;
+  }
+  grid.appendChild(erpTile);
+  var ap = ev.approval;
+  grid.appendChild(tile('Approval', ap.status === 'None' ? 'None on record' : badge(ap.status, ap.valid ? 'b-ok' : ap.status === 'Pending' ? 'b-amber' : 'b-red'),
+    ap.status === 'None' ? null : [ap.ref ? ['Ref ', ref(ap.ref)] : 'No reference', ' ', ref(ap.record_id || '')]));
+  grid.appendChild(tile('Student claim', ev.claim ? (rs.claimResolved ? badge('Resolved (simulated)', 'b-ok') : badge('Disputes absence', 'b-amber')) : 'None recorded'));
+  card.appendChild(grid);
+
+  var punches = el('div');
+  if (!ev.punches.length) punches.appendChild(el('p', { class: 'hint', text: 'No device events for this student and session.' }));
+  else {
+    var tb = el('tbody');
+    ev.punches.forEach(function (p) {
+      tb.appendChild(el('tr', null, el('td', null, ref(p.record_id)), el('td', { text: p.device_id || '' }),
+        el('td', { text: p.valid ? fmtDT(p.ms) : 'Invalid time (' + p.at + ')' }),
+        el('td', null, p.valid ? badge(p.inWindow ? 'In window' : 'Outside window', p.inWindow ? 'b-ok' : 'b-amber') : badge('Invalid', 'b-red'))));
+    });
+    punches.appendChild(el('table', null, el('thead', null, el('tr', null, el('th', { text: 'Ref' }), el('th', { text: 'Device' }), el('th', { text: 'Time' }), el('th', { text: 'Window' }))), tb));
+  }
+  var n = ev.punches.length, summaryText = n ? n + ' device event' + (n === 1 ? '' : 's') + ': ' + ev.inWindowCount + ' in window, ' + ev.outWindowCount + ' outside' : 'No device events';
+  if (simple) card.appendChild(el('details', { class: 'tile wide', id: 'punch-details' }, el('summary', null, el('span', { class: 'tk', text: 'Device events' }), el('span', { class: 'tv', text: summaryText })), punches));
+  else { card.appendChild(el('h3', { text: 'Device events' })); card.appendChild(punches); }
+  if (ev.issues.length) {
+    card.appendChild(el('div', { class: 'msg err', role: 'note' }, el('strong', { text: 'Source issues' }), el('ul', null, ev.issues.map(function (i) { return el('li', { text: i }); }))));
+  }
+  return card;
+}
+
+/* ----- review form ----- */
+function defaultActionFor(a) {
+  var rs = normRS(store.reviewStates[a.c.case_id]);
+  if (CLOSABLE_ROUTES.indexOf(a.ev.route) >= 0) {
+    if (a.ev.approval.valid && !rs.approvalVerified) return 'verifyApproval';
+    if (blank(rs.outcome) || blank(rs.decisionRef) || (a.ev.correctionRequired && blank(rs.correctionRef))) return a.ev.route === 'Record mismatch' && blank(rs.outcome) && !rs.nextReview ? 'requestCorrection' : 'recordOutcome';
+    if (!(a.ev.claim && !rs.claimResolved)) return 'complete';
+  }
+  var m = { 'Feed pending': 'recheck', 'Feed unavailable': 'routeIT', 'Approval follow-up': 'followApproval', 'Approved exception review': 'verifyApproval',
+            'Record mismatch': 'requestCorrection', 'Dispute needs evidence': 'requestEvidence', 'Outside session window': 'requestEvidence', 'Source issue': 'routeIT' };
+  return m[a.rec.route] || 'requestEvidence';
+}
+function defaultOwnerFor(a) {
+  var o = a.rec.owner;
+  return OWNERS.indexOf(o) >= 0 ? o : (o === 'Office / IT' ? 'Office / IT' : 'Programme Office');
+}
+function defaultNext(type) { return toInputValue(DEMO_AS_OF + (type === 'recheck' ? 2 : 24) * 3600 * 1000); }
+function resetForm(a, keepReviewer) {
+  var type = defaultActionFor(a);
+  ui.form = { action: type, owner: defaultOwnerFor(a), note: '', next: defaultNext(type), ack: false, outcome: '', decisionRef: '', correctionRef: '', resolve: false, rationale: '' };
+  ui.formMsg = null;
+}
+function field(id, label, control, hint) {
+  return el('div', { class: 'field' }, el('label', { for: id, text: label }), control, hint ? el('span', { class: 'hint', text: hint }) : null);
+}
+function actionGroups(a) {
+  var ev = a.ev, rs = normRS(store.reviewStates[a.c.case_id]), p = [], m = [];
+  ACTION_ORDER.forEach(function (t) {
+    var rel = true;
+    if (t === 'recheck') rel = ev.feed.state === 'Pending';
+    else if (t === 'followApproval') rel = ev.approval.status === 'Pending';
+    else if (t === 'verifyApproval') rel = ev.approval.valid && !rs.approvalVerified;
+    else if (t === 'requestCorrection') rel = ev.correctionRequired && (ev.route === 'Record mismatch' || (ev.approval.valid && rs.approvalVerified));
+    else if (t === 'complete') rel = CLOSABLE_ROUTES.indexOf(ev.route) >= 0;
+    (rel ? p : m).push(t);
+  });
+  return { p: p, m: m };
+}
+function closureSteps(a) {
+  var ev = a.ev, rs = normRS(store.reviewStates[a.c.case_id]);
+  if (CLOSABLE_ROUTES.indexOf(ev.route) < 0) return null;
+  var s = [];
+  if (ev.approval.valid) s.push({ label: 'Verify approval', hint: 'Acknowledge ' + ev.approval.ref, done: rs.approvalVerified, act: 'verifyApproval' });
+  if (ev.claim) s.push({ label: 'Resolve claim', hint: 'Explicit rationale', done: rs.claimResolved, act: 'recordOutcome' });
+  s.push({ label: 'Record outcome', hint: 'Simulated outcome + decision ref', done: !blank(rs.outcome) && !blank(rs.decisionRef), act: 'recordOutcome' });
+  if (ev.correctionRequired) s.push({ label: 'Confirm correction', hint: 'Simulated external reference', done: !blank(rs.correctionRef), act: 'recordOutcome' });
+  s.push({ label: 'Complete review', hint: 'Unlocks when all above are done', done: rs.state === 'Completed', act: 'complete' });
+  return s;
+}
+function pickAction(t) {
+  openAction(t);
+  var b = document.querySelector('[data-act="' + t + '"]'); if (b) b.focus();
+}
+function renderStepper(a) {
+  var steps = closureSteps(a);
+  if (!steps) return isSimple() ? null : el('div', { class: 'msg info', id: 'closure-note' }, 'This route stays open in the demo: log actions to track progress. Only verified-approval and record-mismatch cases can be completed here.');
+  var cur = -1; steps.forEach(function (s, i) { if (cur < 0 && !s.done) cur = i; });
+  return el('ol', { class: 'stepper', id: 'stepper', 'aria-label': 'Closure progress' }, steps.map(function (s, i) {
+    return el('li', null, el('button', { type: 'button', class: 'step' + (s.done ? ' done' : '') + (i === cur ? ' cur' : ''), 'aria-label': s.label + (s.done ? ' (done)' : i === cur ? ' (next)' : ' (to do)'),
+      onclick: function () { pickAction(s.act); } },
+      el('span', { class: 'dot', text: s.done ? '✓' : String(i + 1) }), el('span', { class: 'sl', text: s.label }), isSimple() ? null : el('span', { class: 'sh', text: s.hint })));
+  }));
+}
+function actionChip(a, t) {
+  var f = ui.form;
+  return el('button', { type: 'button', 'data-act': t, 'aria-pressed': f.action === t ? 'true' : 'false', onclick: function () { pickAction(t); } },
+    ACTION_DEFS[t].label, t === defaultActionFor(a) ? el('span', { class: 'sug', text: 'SUGGESTED' }) : null);
+}
+function renderForm() {
+  var host = $('form-host'); if (!host) return; clear(host);
+  var a = assess(caseById(ui.selected)), f = ui.form, def = ACTION_DEFS[f.action];
+  var card = el('div', { class: 'card', id: 'action-card' }, el('div', { class: 'card-head' }, el('h2', { text: 'Review action' }),
+    isSimple() ? el('button', { type: 'button', id: 'btn-close-action', onclick: function () { ui.actionOpen = false; renderDetail(); var p = $('btn-primary-action'); if (p) p.focus(); } }, 'Close') : null));
+  if (!a.rec.reviewRequired) {
+    card.appendChild(el('div', { class: 'empty', style: 'margin-top:10px', text: 'This case is a control with no exception review needed, so no review action can be logged.' }));
+    host.appendChild(card); return;
+  }
+  if (normRS(store.reviewStates[a.c.case_id]).state === 'Completed') {
+    card.appendChild(el('div', { class: 'msg ok', text: 'This review is Completed. History is retained.' }));
+    host.appendChild(card); return;
+  }
+  var g = actionGroups(a);
+  card.appendChild(el('div', { class: 'chips-act', role: 'group', 'aria-label': 'Choose an action' }, g.p.map(function (t) { return actionChip(a, t); })));
+  if (g.m.length) card.appendChild(el('details', { class: 'flat', open: g.m.indexOf(f.action) >= 0 }, el('summary', { text: 'Other actions' }),
+    el('div', { class: 'chips-act', style: 'margin-top:6px' }, g.m.map(function (t) { return actionChip(a, t); }))));
+
+  var form = el('form', { id: 'review-form', novalidate: true, onsubmit: function (e) { e.preventDefault(); submitForm(); } });
+  var rev = field('f-reviewer', 'Reviewer alias', el('input', { type: 'text', id: 'f-reviewer', maxlength: '40', autocomplete: 'off', value: ui.reviewer, oninput: function (e) { ui.reviewer = e.target.value; } }));
+  if (f.action !== 'recordOutcome') {
+    var own = field('f-owner', 'Owner', el('select', { id: 'f-owner', onchange: function (e) { f.owner = e.target.value; } },
+      OWNERS.map(function (o) { return el('option', { value: o, selected: f.owner === o }, o); })));
+    form.appendChild(el('div', { class: 'row2' }, rev, own));
+  } else form.appendChild(rev);
+  if (def.next) {
+    form.appendChild(field('f-next', 'Next review date/time (IST)', el('input', { type: 'datetime-local', id: 'f-next', value: f.next, oninput: function (e) { f.next = e.target.value; } }),
+      'Must be after the fixed demo time, ' + fmtDT(DEMO_AS_OF) + '.'));
+  }
+  if (f.action === 'verifyApproval') {
+    var r = a.ev.approval.ref;
+    form.appendChild(el('div', { class: 'check' }, el('input', { type: 'checkbox', id: 'f-ack', checked: f.ack, onchange: function (e) { f.ack = e.target.checked; } }),
+      el('label', { for: 'f-ack' }, 'I have checked the displayed approval reference ', r ? ref(r) : '(none)', ' against the approval source.')));
+  }
+  if (f.action === 'recordOutcome') {
+    form.appendChild(el('p', { class: 'hint' }, el('span', { class: 'sim', text: 'SIMULATED' }), ' Human-entered synthetic disposition. No ERP, approval or student record is changed.'));
+    form.appendChild(field('f-outcome', 'Outcome', el('select', { id: 'f-outcome', onchange: function (e) { f.outcome = e.target.value; } },
+      [''].concat(OUTCOMES).map(function (o) { return el('option', { value: o, selected: f.outcome === o }, o || 'Select an outcome…'); })),
+      'A referral is pending: it keeps the case, and any dispute, open.'));
+    form.appendChild(el('div', { class: 'row2' },
+      field('f-decref', 'Decision reference', el('input', { type: 'text', id: 'f-decref', maxlength: '60', value: f.decisionRef, oninput: function (e) { f.decisionRef = e.target.value; } })),
+      field('f-corref', 'Correction confirmation ref (optional)', el('input', { type: 'text', id: 'f-corref', maxlength: '60', value: f.correctionRef, oninput: function (e) { f.correctionRef = e.target.value; } }),
+        a.ev.correctionRequired ? 'Required to complete this case.' : 'Only where a correction is required.')));
+    if (a.ev.claim) {
+      form.appendChild(el('div', { class: 'check' }, el('input', { type: 'checkbox', id: 'f-resolve', checked: f.resolve, onchange: function (e) { f.resolve = e.target.checked; renderForm(); var s = $('f-resolve'); if (s) s.focus(); } }),
+        el('label', { for: 'f-resolve', text: 'Record the student claim as resolved (explicit decision, rationale required)' })));
+      if (f.resolve) form.appendChild(field('f-rationale', 'Rationale for resolving the claim', el('textarea', { id: 'f-rationale', maxlength: '600', oninput: function (e) { f.rationale = e.target.value; } }, f.rationale)));
+    }
+  }
+  form.appendChild(field('f-note', 'Note', el('textarea', { id: 'f-note', maxlength: '600', oninput: function (e) { f.note = e.target.value; } }, f.note), 'Plain text only. Do not enter real student details.'));
+
+  var blockers = f.action === 'complete' ? closureBlockers(a.ev, store.reviewStates[a.c.case_id]) : [];
+  if (blockers.length) {
+    form.appendChild(el('div', { class: 'msg info', id: 'closure-msg', role: 'note' }, el('strong', { text: 'Complete review is locked until:' }), el('ul', null, blockers.map(function (b) { return el('li', { text: b }); }))));
+  }
+  form.appendChild(el('button', { type: 'submit', class: 'primary', id: 'f-submit', disabled: blockers.length > 0 }, def.label));
+  card.appendChild(form);
+  card.appendChild(el('div', { id: 'form-msg', role: 'status', 'aria-live': 'polite' }));
+  host.appendChild(card);
+  showFormMsg();
+}
+
+function showFormMsg() {
+  var m = $('form-msg'); if (!m) return; clear(m);
+  if (!ui.formMsg) return;
+  var d = el('div', { class: 'msg ' + ui.formMsg.kind });
+  if (ui.formMsg.list) { d.appendChild(el('strong', { text: ui.formMsg.text })); d.appendChild(el('ul', null, ui.formMsg.list.map(function (x) { return el('li', { text: x }); }))); }
+  else d.textContent = ui.formMsg.text;
+  m.appendChild(d);
+}
+function submitForm() {
+  var f = ui.form, id = ui.selected;
+  if (persist.stale) {
+    ui.formMsg = { kind: 'err', text: 'Action not logged. This tab is out of date because another tab changed the saved log.', list: ['Use "Reload latest" at the top of the page, then log this action again.'] };
+    showFormMsg(); return;
+  }
+  var res = performAction(store, id, {
+    type: f.action, reviewer: ui.reviewer, owner: f.owner, note: f.note, next: f.next, ack: f.ack,
+    outcome: f.outcome, decisionRef: f.decisionRef, correctionRef: f.correctionRef, resolveClaim: f.resolve, rationale: f.rationale
+  });
+  if (!res.ok) {
+    ui.formMsg = { kind: 'err', text: 'Action not logged. Please fix:', list: res.errors };
+    showFormMsg(); return;
+  }
+  savePersist();
+  var a = assess(caseById(id));
+  resetForm(a);
+  ui.formMsg = { kind: 'ok', text: res.entry.action + ' logged as ' + res.entry.id + '. Resulting state: ' + res.entry.resultingState + '.' };
+  ui.noteText = ''; ui.noteMsg = null;
+  ui.utilMsg = null;
+  if (isSimple()) { ui.flash = ui.formMsg; ui.formMsg = null; ui.actionOpen = false; }
+  renderAll();
+}
+
+function renderHistory(a) {
+  var acts = store.activities.filter(function (x) { return x.caseId === a.c.case_id; });
+  var card = el('div', { class: 'card' }, el('h2', { text: 'Activity history' }));
+  if (!acts.length) { card.appendChild(el('div', { class: 'empty', text: 'No activity logged for this case yet. Entries are append-only.' })); return card; }
+  card.appendChild(el('ol', { class: 'hist' }, acts.map(function (x) {
+    var bits = [];
+    bits.push('Reviewer ' + x.reviewer + (x.owner ? ' · Owner ' + x.owner : '') + ' · State → ' + x.resultingState);
+    if (x.nextReview) bits.push('Next review ' + fmtDT(parseInputIST(x.nextReview)));
+    return el('li', null,
+      el('div', { class: 't' }, x.id + ' · ' + x.action, x.simulated ? [' ', el('span', { class: 'sim', text: 'SIMULATED' })] : null),
+      el('div', { class: 'm', text: 'Logged ' + fmtDT(Date.parse(x.at)) }),
+      el('div', { class: 'm', text: bits.join(' · ') }),
+      x.approvalRef ? el('div', { class: 'm', text: 'Approval reference acknowledged: ' + x.approvalRef }) : null,
+      x.outcome ? el('div', { class: 'm', text: 'Outcome: ' + x.outcome + ' · Decision ref: ' + x.decisionRef + (x.correctionRef ? ' · Correction confirmation ref: ' + x.correctionRef : '') }) : null,
+      x.claimResolved ? el('div', { class: 'm', text: 'Claim recorded as resolved. Rationale: ' + x.rationale }) : null,
+      x.actionType === 'complete' ? el('div', { class: 'm', text: 'Decision ref: ' + x.decisionRef + (x.correctionRef ? ' · Correction confirmation ref: ' + x.correctionRef : '') }) : null,
+      el('div', { text: x.note }));
+  })));
+  return card;
+}
+
+/* ----- case note ----- */
+function draftNote(a) {
+  var ev = a.ev, rs = normRS(store.reviewStates[a.c.case_id]), s = ev.session;
+  var lines = [];
+  lines.push('INTERNAL CASE NOTE – ' + a.c.case_id + ' (' + a.c.student_id + ') – template-generated, no live AI, synthetic data');
+  lines.push('Session ' + a.c.session_id + (s ? ', ' + s.room_id + ', ' + fmtDT(ev.startMs) + ' to ' + fmtClock(ev.endMs) + ' IST (illustrative window)' : ': schedule record missing or invalid') + '.');
+  lines.push('Feed: ' + ev.feed.state + (ev.feed.as_of ? ' as of ' + fmtDT(parseTs(ev.feed.as_of)) : '') + '. ERP: ' + (ev.erp.status === 'Missing' ? 'no row (missing, not Absent)' : ev.erp.status + ' (original snapshot' + (ev.erp.record_id ? ' ' + ev.erp.record_id : '') + ')') + '.');
+  lines.push('Device evidence: ' + (ev.punches.length ? ev.punches.map(function (p) { return p.record_id + ' ' + (p.valid ? fmtClock(p.ms) + ' ' + (p.inWindow ? 'in window' : 'outside window') : 'invalid time'); }).join('; ') : 'none recorded') + '.');
+  if (ev.approval.status !== 'None') lines.push('Approval: ' + ev.approval.status + (ev.approval.ref ? ', reference ' + ev.approval.ref : ', no reference') + (rs.approvalVerified ? ' (verified by reviewer)' : '') + '.');
+  lines.push('Student claim: ' + (ev.claim ? (rs.claimResolved ? 'disputed absence; recorded as resolved by simulated outcome' : 'disputes absence; UNRESOLVED') : 'none') + '.');
+  lines.push('Original route: ' + a.rec.route + '. Current status: ' + a.rec.workflowState + '.');
+  lines.push(rs.state === 'Completed' ? 'Review completed. No further step is outstanding.' :
+    'Next step: ' + currentStepText(a) + (a.rec.owner !== 'None' ? ' (owner: ' + a.rec.owner + ')' : '') + '.');
+  if (ev.issues.length) lines.push('Source issues: ' + ev.issues.join('; ') + '.');
+  lines.push('This note organises synthetic records only. It does not establish whether the student attended.');
+  return lines.join('\n');
+}
+function renderNote(a, inline) {
+  var inner = el('div', { class: inline ? '' : 'inner' });
+  inner.appendChild(el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px' },
+    el('button', { type: 'button', id: 'btn-draft', onclick: function () { ui.noteText = draftNote(assess(caseById(ui.selected))); ui.noteMsg = null; var nd = $('note-details'); if (nd) nd.open = true; renderNoteBody(); } }, 'Draft internal note'),
+    el('button', { type: 'button', id: 'btn-copy', onclick: copyNote }, 'Copy')));
+  inner.appendChild(el('div', { id: 'note-body' }));
+  setTimeout(renderNoteBody, 0);
+  if (inline) return el('div', { class: 'card' }, el('h2', { text: 'Case note' }), el('p', { class: 'hint', text: 'Template-generated · No live AI' }), inner);
+  return el('details', { id: 'note-details' }, el('summary', { text: 'Case note · template-generated, no live AI' }), inner);
+}
+function renderNoteBody() {
+  var b = $('note-body'); if (!b) return; clear(b);
+  if (!ui.noteText) { b.appendChild(el('p', { class: 'hint', text: 'Choose "Draft internal note" to assemble a note from the current case facts.' })); return; }
+  b.appendChild(el('label', { for: 'note-text', class: 'lbl', text: 'Draft note (plain text, editable before copying)' }));
+  b.appendChild(el('textarea', { id: 'note-text', rows: '9', style: 'min-height:150px', oninput: function (e) { ui.noteText = e.target.value; } }, ui.noteText));
+  if (ui.noteMsg) b.appendChild(el('div', { class: 'msg ' + ui.noteMsg.kind, role: 'status', text: ui.noteMsg.text }));
+}
+function copyNote() {
+  var nd = $('note-details'); if (nd) nd.open = true;
+  if (!ui.noteText) { ui.noteText = draftNote(assess(caseById(ui.selected))); }
+  var done = function (ok) {
+    ui.noteMsg = ok ? { kind: 'ok', text: 'Note copied to the clipboard.' } : { kind: 'info', text: 'Automatic copy is unavailable here. The note is selected below: press Ctrl+C (or Cmd+C) to copy it manually.' };
+    renderNoteBody();
+    if (!ok) { var t = $('note-text'); if (t) { t.focus(); t.select(); } }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    var settled = false;
+    var timer = setTimeout(function () { if (!settled) { settled = true; fallbackCopy(done); } }, 1200);   // promise can hang when the page is unfocused
+    navigator.clipboard.writeText(ui.noteText).then(
+      function () { if (!settled) { settled = true; clearTimeout(timer); done(true); } },
+      function () { if (!settled) { settled = true; clearTimeout(timer); fallbackCopy(done); } });
+  } else fallbackCopy(done);
+}
+function fallbackCopy(done) {
+  renderNoteBody();
+  var t = $('note-text'), ok = false;
+  try { if (t) { t.focus(); t.select(); ok = document.execCommand && document.execCommand('copy'); } } catch (e) { ok = false; }
+  done(!!ok);
+}
+
+var UI_KEY = 'pgpm-group6-demo-v1-ui';
+function loadMode() { try { var v = window.localStorage.getItem(UI_KEY); if (v === 'full' || v === 'simple') ui.mode = v; } catch (e) { /* ignore */ } }
+function setMode(m) { ui.mode = m; try { window.localStorage.setItem(UI_KEY, m); } catch (e) { /* ignore */ } renderAll(); var b = $('btn-mode-' + (m === 'full' ? 'full' : 'simple')); if (b) b.focus(); }
+function renderMode() {
+  $('btn-mode-simple').setAttribute('aria-pressed', ui.mode === 'simple' ? 'true' : 'false');
+  $('btn-mode-full').setAttribute('aria-pressed', ui.mode === 'full' ? 'true' : 'false');
+}
+function openAction(t) {
+  ui.actionOpen = true; ui.form.action = t; ui.form.next = defaultNext(t); ui.formMsg = null;
+  renderDetail();
+  var h = $('form-host'); if (h && h.scrollIntoView) h.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  var r = $('f-reviewer'); if (r) r.focus();
+}
+function renderTabs(a) {
+  var n = store.activities.filter(function (x) { return x.caseId === a.c.case_id; }).length;
+  var tabs = [['evidence', 'Evidence'], ['activity', 'Activity' + (n ? ' (' + n + ')' : '')], ['note', 'Note']];
+  var wrap = el('div', { id: 'tabs-wrap' });
+  var order = ['evidence', 'activity', 'note'];
+  function go(t) { ui.tab = t; renderDetail(); var b = $('tab-' + t); if (b) b.focus(); }
+  wrap.appendChild(el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Case sections',
+    onkeydown: function (e) {
+      var i = order.indexOf(ui.tab), n = null;
+      if (e.key === 'ArrowRight') n = order[(i + 1) % order.length];
+      else if (e.key === 'ArrowLeft') n = order[(i + order.length - 1) % order.length];
+      else if (e.key === 'Home') n = order[0];
+      else if (e.key === 'End') n = order[order.length - 1];
+      if (n) { e.preventDefault(); go(n); }
+    } }, tabs.map(function (t) {
+    return el('button', { type: 'button', role: 'tab', id: 'tab-' + t[0], tabindex: ui.tab === t[0] ? '0' : '-1', 'aria-selected': ui.tab === t[0] ? 'true' : 'false', 'aria-controls': 'tabpanel',
+      onclick: function () { go(t[0]); } }, t[1]);
+  })));
+  var panel = el('div', { id: 'tabpanel', role: 'tabpanel', tabindex: '0', 'aria-labelledby': 'tab-' + ui.tab });
+  panel.appendChild(ui.tab === 'activity' ? renderHistory(a) : ui.tab === 'note' ? renderNote(a, true) : renderEvidence(a));
+  wrap.appendChild(panel);
+  return wrap;
+}
+function renderDetail() {
+  var host = $('detail'); clear(host);
+  var c = ui.selected && caseById(ui.selected);
+  if (ui.detailEmpty) {
+    host.appendChild(el('div', { class: 'card' }, el('div', { class: 'empty', role: 'status',
+      text: ui.detailEmpty.kind === 'none' ? 'No case matches "' + ui.search.trim() + '". Clear the search to see the queue again.' :
+        ui.detailEmpty.count + ' cases match "' + ui.search.trim() + '". Select one from the queue to see its details.' })));
+    applyCoachHighlight(); return;
+  }
+  if (!c) { host.appendChild(el('div', { class: 'card' }, el('div', { class: 'empty', text: 'Select a case from the queue to see its evidence.' }))); return; }
+  var a = assess(c);
+  if (ui.flash) host.appendChild(el('div', { class: 'msg ok flash', role: 'status' }, el('span', { text: ui.flash.text }),
+    el('button', { type: 'button', 'aria-label': 'Dismiss message', onclick: function () { ui.flash = null; renderDetail(); } }, '✕')));
+  host.appendChild(renderHero(a));
+  if (isSimple()) {
+    if (ui.actionOpen && a.rec.reviewRequired) host.appendChild(el('div', { id: 'form-host' }));
+    host.appendChild(renderTabs(a));
+  } else {
+    host.appendChild(renderEvidence(a));
+    host.appendChild(el('div', { class: 'pair' }, el('div', { id: 'form-host' }), renderHistory(a)));
+    host.appendChild(renderNote(a, false));
+  }
+  renderForm();
+  applyCoachHighlight();
+}
+function renderAll() {
+  renderMode(); renderNotices(); renderSummary(); renderFilters(); renderQueue(); renderDetail(); renderUtilMsg(); renderSandbox(); renderConfirm(); renderCoach();
+}
+function renderUtilMsg() {
+  var m = $('util-msg'); clear(m);
+  if (ui.utilMsg) m.appendChild(el('div', { class: 'msg ' + ui.utilMsg.kind }, ui.utilMsg.text,
+    ui.utilMsg.json ? [el('div', { class: 'field' }, el('label', { for: 'export-json', text: 'Export text (copy manually)' }), el('textarea', { id: 'export-json', readonly: true, style: 'min-height:140px' }, ui.utilMsg.json))] : null));
+}
+function isNarrow() { return !!(window.matchMedia && window.matchMedia('(max-width: 900px)').matches); }
+function backToQueue() {
+  var q = $('queue-card'); if (q && q.scrollIntoView) q.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  var b = document.querySelector('.qitem[aria-current="true"]'); if (b) b.focus({ preventScroll: true });
+}
+/* kbd: true when activated from the keyboard, so focus moves to the new case heading instead of being lost. */
+function selectCase(id, kbd) {
+  ui.selected = id; ui.noteText = ''; ui.noteMsg = null; ui.tab = 'evidence'; ui.actionOpen = false; ui.flash = null; ui.detailEmpty = null;
+  resetForm(assess(caseById(id)));
+  renderQueue(); renderDetail();
+  var narrow = isNarrow();
+  if (narrow || kbd) {
+    var d = $('detail'), hd = $('case-heading');
+    if (narrow && d && d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (hd) hd.focus({ preventScroll: true });
+  }
+}
+/* Keep the detail panel in step with what the search is showing. */
+function syncSelectionToSearch() {
+  var q = ui.search.trim(), prev = ui.detailEmpty;
+  ui.detailEmpty = null;
+  if (q) {
+    var list = store.sources.cases.map(assess).filter(queueMatches);
+    if (!list.length) ui.detailEmpty = { kind: 'none' };
+    else if (list.every(function (a) { return a.c.case_id !== ui.selected; })) {
+      if (list.length === 1) { selectCase(list[0].c.case_id); return; }
+      ui.detailEmpty = { kind: 'pick', count: list.length };
+    }
+  }
+  if (prev || ui.detailEmpty) renderDetail();
+}
+
+/* ----- confirmation bar (in-page, no browser dialogs) ----- */
+function renderConfirm() {
+  var h = $('confirm-area'); clear(h);
+  if (!ui.confirm) return;
+  h.appendChild(el('div', { class: 'confirm', role: 'alertdialog', 'aria-label': 'Confirmation' },
+    el('p', { text: ui.confirm.text }),
+    el('button', { type: 'button', class: 'primary', id: 'btn-confirm-yes', onclick: function () { var fn = ui.confirm.onYes; ui.confirm = null; fn(); } }, ui.confirm.yes),
+    el('button', { type: 'button', id: 'btn-confirm-no', onclick: function () { pendingScenario = null; ui.confirm = null; renderConfirm(); renderSandbox(); } }, 'Cancel')));
+  var y = $('btn-confirm-yes'); if (y) y.focus();
+}
+
+/* ----- sandbox ----- */
+var pendingScenario = null;
+function renderSandbox() {
+  var b = $('sandbox-body'); clear(b);
+  var sc = pendingScenario || scenario;
+  b.appendChild(el('p', null, el('strong', { text: 'Synthetic scenario sandbox. ' }), 'Changes are made to a cloned copy of the fixtures only. This is not a live ERP editor and not an attendance-correction action. Entering or leaving a changed scenario starts a fresh, isolated review state (activity log cleared); the baseline fixtures are never modified.'));
+  b.appendChild(el('div', { class: 'row2' },
+    field('sb-c06', 'C06 ERP value', el('select', { id: 'sb-c06', onchange: function (e) { requestScenario({ c06Erp: e.target.value, c03Approval: scenario.c03Approval }); } },
+      ['Absent', 'Present'].map(function (v) { return el('option', { value: v, selected: sc.c06Erp === v }, v); }))),
+    field('sb-c03', 'C03 approval status', el('select', { id: 'sb-c03', onchange: function (e) { requestScenario({ c06Erp: scenario.c06Erp, c03Approval: e.target.value }); } },
+      ['Approved', 'Pending'].map(function (v) { return el('option', { value: v, selected: sc.c03Approval === v }, v); })))));
+  b.appendChild(el('button', { type: 'button', id: 'sb-baseline', onclick: function () { requestScenario({ c06Erp: 'Absent', c03Approval: 'Approved' }); }, disabled: scenarioMode() === 'baseline' && !pendingScenario }, 'Return to baseline'));
+  b.appendChild(el('p', { class: 'hint', text: 'Current mode: ' + scenarioMode() + '.' }));
+}
+function requestScenario(next) {
+  if (next.c06Erp === scenario.c06Erp && next.c03Approval === scenario.c03Approval) { pendingScenario = null; renderSandbox(); return; }
+  var go = function () { applyScenario(next); };
+  if (store.activities.length) {
+    pendingScenario = next;
+    ui.confirm = { text: 'Changing the scenario starts a fresh review state and discards the ' + store.activities.length + ' logged activit' + (store.activities.length === 1 ? 'y' : 'ies') + '. Continue?', yes: 'Discard log and switch', onYes: go };
+    renderConfirm(); renderSandbox();
+  } else go();
+}
+function applyScenario(next) {
+  pendingScenario = null;
+  scenario = { c06Erp: next.c06Erp, c03Approval: next.c03Approval };
+  store.sources = buildSources(scenario);
+  store.reviewStates = {}; store.activities = [];
+  ui.filter = 'open'; ui.search = ''; $('search').value = ''; ui.detailEmpty = null;
+  ui.selected = firstOpen();
+  if (ui.selected) resetForm(assess(caseById(ui.selected)));
+  ui.noteText = ''; ui.noteMsg = null;
+  ui.utilMsg = { kind: 'info', text: scenarioMode() === 'sandbox' ? 'Sandbox scenario started with a fresh review state. Source changes affect a cloned copy only.' : 'Returned to baseline fixtures with a fresh review state.' };
+  savePersist(); renderAll();
+}
+function firstOpen() {
+  var o = store.sources.cases.map(assess).filter(function (a) { return a.rec.open; })[0];
+  return o ? o.c.case_id : (store.sources.cases[0] && store.sources.cases[0].case_id) || null;
+}
+
+/* ----- guided demo (coach) ----- */
+var coach = { active: false, i: 0, min: false };
+function goCase(id, openForm) {
+  ui.filter = 'open'; ui.search = ''; $('search').value = ''; ui.detailEmpty = null; renderFilters(); selectCase(id);
+  if (openForm) { ui.actionOpen = true; renderDetail(); }
+}
+function hasAct(id) { return store.activities.some(function (x) { return x.caseId === id; }); }
+var COACH_STEPS = [
+  { title: 'Welcome', targets: ['.banner'],
+    body: 'This tool organises synthetic evidence for the Programme Office. It does not decide attendance: that stays with authorised staff. For a clean start, press Reset demo (highlighted) now, then Next.' , extra: ['#btn-reset'] },
+  { title: 'C02: read the evidence', targets: ['#evidence-card'], setup: function () { goCase('C02'); },
+    body: 'There is an in-window device punch, but the ERP row is missing (not the same as Absent) and the feed is still pending. So the route is Feed pending.' },
+  { title: 'C02: log a recheck', targets: ['#form-host'], setup: function () { goCase('C02', true); },
+    body: 'Type a reviewer alias and a note, keep "Log feed recheck" selected, then press the button.',
+    done: function () { return hasAct('C02'); } },
+  { title: 'C03: approval and ERP', targets: ['#evidence-card'], setup: function () { goCase('C03'); },
+    body: 'Approval AP03 is on record but ERP still says Absent, so a correction is required. Note the closure steps in the Review action card.' },
+  { title: 'C03: verify the approval', targets: ['#form-host'], setup: function () { goCase('C03', true); },
+    body: 'Tick the acknowledgement and press Verify approval. The first step turns green, but Complete review stays locked: the correction is still pending.',
+    done: function () { return normRS(store.reviewStates.C03).approvalVerified; } },
+  { title: 'C04: a disputed absence', targets: ['#hero'], setup: function () { goCase('C04'); },
+    body: 'The student disputes the absence and there is no supporting evidence. The amber claim banner stays visible whatever happens elsewhere.' },
+  { title: 'C04: request evidence', targets: ['#form-host'], setup: function () { goCase('C04', true); },
+    body: 'Press Request evidence (add a note first). Afterwards the unresolved-dispute count is still 1: requesting evidence never resolves a claim.',
+    done: function () { return hasAct('C04'); } },
+  { title: 'Counts and export', targets: ['#summary'], extra: ['#btn-export'],
+    body: 'After C02, C03 and C04 you should see three cases with activity, three entries, and six open cases. Export CSV (for Excel) and Export JSON (full audit log) download the same cases and activity entries.' },
+  { title: 'Optional: scenario sandbox', targets: ['#sandbox-panel'], setup: function () { $('sandbox-panel').open = true; },
+    body: 'Set C06 ERP to Present to see open cases drop from six to five. This is an isolated scenario and starts a fresh review state: it is not a live ERP edit.' },
+  { title: 'Next: a pilot question', targets: ['.banner'],
+    body: 'Does a common evidence view improve next-action accuracy and active review time compared with the manual checklist? No benefit figure is claimed, because none has been measured.' }
+];
+function applyCoachHighlight() {
+  Array.prototype.forEach.call(document.querySelectorAll('.coach-target'), function (n) { n.classList.remove('coach-target'); });
+  if (!coach.active) return;
+  var s = COACH_STEPS[coach.i];
+  (s.targets.concat(s.extra || [])).forEach(function (sel) { var n = document.querySelector(sel); if (n) n.classList.add('coach-target'); });
+}
+function enterStep(scroll) {
+  var s = COACH_STEPS[coach.i];
+  if (s.setup) s.setup();
+  renderCoach();
+  if (scroll) { var t = document.querySelector(s.targets[0]); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+}
+function renderCoach() {
+  var host = $('coach'); if (!host) return; clear(host);
+  if (!coach.active) { applyCoachHighlight(); return; }
+  var s = COACH_STEPS[coach.i], last = coach.i === COACH_STEPS.length - 1;
+  var label = 'Guided demo step ' + (coach.i + 1) + ' of ' + COACH_STEPS.length;
+  if (coach.min) {
+    host.appendChild(el('div', { class: 'coach mini', role: 'region', 'aria-label': label + ' (hidden)' },
+      el('span', { class: 'cs', text: 'Guide · ' + (coach.i + 1) + '/' + COACH_STEPS.length + ' · ' + s.title }),
+      el('span', null, el('button', { type: 'button', id: 'coach-show', onclick: function () { coach.min = false; renderCoach(); } }, 'Show'), ' ',
+        el('button', { type: 'button', id: 'coach-exit', onclick: function () { coach.active = false; renderCoach(); } }, 'Exit'))));
+    applyCoachHighlight(); return;
+  }
+  var isDone = s.done ? s.done() : null;
+  host.appendChild(el('div', { class: 'coach', role: 'region', 'aria-label': label },
+    el('div', { class: 'bar' }, el('i', { style: 'width:' + Math.round((coach.i + 1) / COACH_STEPS.length * 100) + '%' })),
+    el('div', { class: 'cs', text: 'Guided demo · step ' + (coach.i + 1) + ' of ' + COACH_STEPS.length }),
+    el('h3', { text: s.title }),
+    el('p', { text: s.body }),
+    isDone === null ? null : el('div', { class: 'st' + (isDone ? ' ok' : ''), text: isDone ? '✓ Done. Press Next.' : 'Waiting for you to do this (you can also skip ahead).' }),
+    el('div', { class: 'btns' },
+      el('span', null, el('button', { type: 'button', id: 'coach-exit', onclick: function () { coach.active = false; renderCoach(); } }, 'Exit'), ' ',
+        el('button', { type: 'button', id: 'coach-hide', onclick: function () { coach.min = true; renderCoach(); } }, 'Hide')),
+      el('span', null,
+        el('button', { type: 'button', id: 'coach-back', disabled: coach.i === 0, onclick: function () { coach.i--; enterStep(true); } }, 'Back'), ' ',
+        el('button', { type: 'button', class: 'primary', id: 'coach-next', onclick: function () { if (last) { coach.active = false; renderCoach(); } else { coach.i++; enterStep(true); } } }, last ? 'Finish' : 'Next')))));
+  applyCoachHighlight();
+}
+function startCoach() { coach.active = true; coach.min = false; coach.i = 0; enterStep(true); }
+
+/* ----- demo guide ----- */
+function renderGuide() {
+  var g = $('guide-body'); clear(g);
+  g.appendChild(el('p', { text: 'This tool organises synthetic evidence for the Programme Office. It does not decide attendance, search CCTV, identify faces or prove physical presence. Attendance decisions stay with authorised staff.' }));
+  g.appendChild(el('h3', { text: 'Three-minute flow' }));
+  g.appendChild(el('ol', null, [
+    'Click Reset demo and confirm. Explain that the tool organises synthetic evidence and leaves decisions with authorised staff.',
+    'Open C02. Show the in-window punch, the missing ERP row (not Absent) and the pending feed. Log a feed recheck with an owner and next review time.',
+    'Open C03. Show AP03 and ERP Absent. Verify the approval (tick the acknowledgement) and show "correction pending" instead of completion.',
+    'Open C04. Show the disputed absence and the lack of supporting evidence. Request evidence; the unresolved-dispute count stays at one.',
+    'Show the activity history and Export review log. After steps 2–4 there are three cases with activity and three entries; all six review cases stay open. (C03 + C04 alone give two cases and two entries.)',
+    'If time permits, open the sandbox, set C06 ERP to Present and show recalculation (six open becomes five). This is an isolated scenario and resets that scenario\'s review state.'
+  ].map(function (t) { return el('li', { text: t }); })));
+  g.appendChild(el('p', { text: 'Pilot question for later: does a common evidence view improve next-action accuracy and active review time compared with the manual checklist? No percentage benefit is claimed here; none has been measured.' }));
+  g.appendChild(el('details', null, el('summary', { text: 'Optional AI case-note prompt example (not used in this build)' }),
+    el('div', { class: 'inner' }, el('blockquote', { text: 'Use only the supplied case facts. In two sentences, summarise the session, source status and missing evidence. Copy the recommended verification step exactly. Do not infer whether the student attended or invent a policy, approval or outcome.' }))));
+  g.appendChild(el('p', { class: 'hint', text: 'Routing in this app is deterministic code. The case note is a template, not a model output.' }));
+}
+
+/* ----- self-check output ----- */
+function renderChecks(r) {
+  var out = $('checks-out'); clear(out);
+  out.appendChild(el('p', { id: 'checks-total', class: r.failedAssertions ? 'fail' : 'pass',
+    text: r.passedChecks + ' of ' + r.checks.length + ' checks passed · ' + (r.totalAssertions - r.failedAssertions) + ' of ' + r.totalAssertions + ' assertions passed' + (r.failedAssertions ? ' · ' + r.failedAssertions + ' FAILED' : '') }));
+  var tb = el('tbody');
+  r.checks.forEach(function (c) {
+    var items = c.as.map(function (x) {
+      var actual = typeof x.actual === 'object' ? JSON.stringify(x.actual) : String(x.actual);
+      return el('li', { class: x.pass ? 'ok' : 'bad' }, el('strong', { text: x.label + ': ' }), actual + (x.pass ? '' : ' (expected ' + JSON.stringify(x.expected) + ')'));
+    });
+    tb.appendChild(el('tr', null, el('td', null, el('strong', { text: c.name })), el('td', { text: c.expected }),
+      el('td', null, el('ul', { class: 'asserts' }, items)),
+      el('td', null, badge(c.pass ? 'Pass' : 'Fail', c.pass ? 'b-ok' : 'b-red'))));
+  });
+  out.appendChild(el('div', { class: 'checks-wrap' }, el('table', { class: 'checks' },
+    el('thead', null, el('tr', null, el('th', { text: 'Check' }), el('th', { text: 'Expected' }), el('th', { text: 'Actual' }), el('th', { text: 'Result' }))), tb)));
+}
+
+/* =====================================================================
+   11. UTILITIES: EXPORT AND RESET
+   ===================================================================== */
+function csvCell(v) {
+  if (v === null || v === undefined) v = '';
+  v = String(v);
+  if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;           // stop spreadsheet formula injection from user-entered text
+  return '"' + v.replace(/"/g, '""') + '"';
+}
+var CSV_HEADER = ['Case', 'Student', 'Session', 'What the review found', 'Suggested next step', 'Current case status',
+  'Activity ID', 'Action logged', 'Reviewed by', 'Owner', 'Note', 'State after this action', 'Logged at (IST)', 'Next review due (IST)', 'References'];
+function istText(iso) { var ms = Date.parse(iso); return isNaN(ms) ? '' : fmtDT(ms); }
+/* One row per logged action. "Current case status" is the latest state of the case; "State after this action" is that entry's own state. */
+function buildExportCsv() {
+  var d = buildExport(), S = store.sources, rows = [CSV_HEADER];
+  d.case_assessments.forEach(function (c) {
+    var sess = S.sessions.filter(function (s) { return s.session_id === c.session_id; })[0];
+    var aa = assess(caseById(c.case_id)), rs0 = store.reviewStates[c.case_id];
+    var completed = rs0 && rs0.state === 'Completed';
+    var status = c.workflow_state + (c.claim_unresolved ? ' · Student claim still unresolved' : '') + (c.correction_pending ? ' · Correction still pending' : '');
+    var base = [c.case_id, c.student_id, c.session_id + (sess ? ' (' + sess.room_id + ')' : ''), c.route + (c.source_issues.length ? ': ' + c.source_issues.join('; ') : ''),
+      currentStepText(aa) + (c.suggested_owner !== 'None' && !completed ? ' (owner: ' + c.suggested_owner + ')' : ''), status];
+    var acts = d.activities.filter(function (a) { return a.caseId === c.case_id; });
+    if (!acts.length) rows.push(base.concat(['', c.review_required ? 'No action logged yet' : 'No action needed', '', '', '', '', '', '', '']));
+    else acts.forEach(function (a) {
+      var refs = [];
+      if (a.approvalRef) refs.push('Approval ' + a.approvalRef + ' checked by reviewer');
+      if (a.outcome) refs.push('Outcome (simulated): ' + a.outcome);
+      if (a.decisionRef) refs.push('Decision ref: ' + a.decisionRef);
+      if (a.correctionRef) refs.push('Correction confirmation ref (simulated): ' + a.correctionRef);
+      if (a.claimResolved) refs.push('Student claim recorded as resolved: ' + a.rationale);
+      rows.push(base.concat([a.id, a.action, a.reviewer, a.owner || '', a.note, a.resultingState, istText(a.at), a.nextReview ? fmtDT(parseInputIST(a.nextReview)) : '', refs.join(' | ')]));
+    });
+  });
+  return { data: d, csv: '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n' };
+}
+function downloadFile(name, mime, text) {
+  var blob = new Blob([text], { type: mime }), url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+}
+function exportLog(format) {
+  var data, text, ext, mime, label;
+  if (format === 'json') { data = buildExport(); text = JSON.stringify(data, null, 2); ext = 'json'; mime = 'application/json'; label = 'JSON audit log'; }
+  else { var b = buildExportCsv(); data = b.data; text = b.csv; ext = 'csv'; mime = 'text/csv;charset=utf-8'; label = 'CSV (opens in Excel)'; }
+  var nA = data.activities.length;
+  try {
+    downloadFile('PGPM_review_log' + (data.scenario_mode === 'sandbox' ? '_SANDBOX' : '') + '_' + data.exported_at.slice(0, 10) + '.' + ext, mime, text);
+    ui.utilMsg = { kind: 'ok', text: label + ' downloaded: ' + data.case_assessments.length + ' cases and ' + nA + ' activit' + (nA === 1 ? 'y' : 'ies') + ' (' + data.scenario_mode + ' scenario). Check your browser downloads.' };
+  } catch (e) {
+    ui.utilMsg = { kind: 'err', text: 'Download is not available in this browser, so the ' + ext.toUpperCase() + ' text is shown below instead.', json: text };
+  }
+  renderUtilMsg();
+}
+function doExport() { exportLog('csv'); }
+function doReset(immediate) {
+  var run = function () {
+    clearPersist();
+    persist.blocked = false; persist.corrupt = false; persist.stale = false; persist.rev = 0;
+    scenario = { c06Erp: 'Absent', c03Approval: 'Approved' };
+    pendingScenario = null;
+    store.sources = buildSources(scenario);
+    store.reviewStates = {}; store.activities = [];
+    ui.filter = 'open'; ui.search = ''; $('search').value = ''; ui.detailEmpty = null;
+    ui.selected = firstOpen(); resetForm(assess(caseById(ui.selected)));
+    ui.noteText = ''; ui.noteMsg = null; ui.checksResult = null; clear($('checks-out'));
+    ui.utilMsg = { kind: 'ok', text: 'Demo reset: baseline fixtures restored, review log cleared.' };
+    savePersist(); renderAll();
+  };
+  if (immediate) { run(); return; }
+  ui.confirm = { text: 'Reset the demo? This clears the synthetic review log' + (store.activities.length ? ' (' + store.activities.length + ' entries)' : '') + ' and restores the baseline fixtures.', yes: 'Reset demo', onYes: run };
+  renderConfirm();
+}
+
+/* =====================================================================
+   12. START-UP
+   ===================================================================== */
+function init() {
+  loadPersist();
+  store.sources = buildSources(scenario);
+  ui.selected = firstOpen();
+  if (ui.selected) resetForm(assess(caseById(ui.selected)));
+  $('search').addEventListener('input', function (e) { ui.search = e.target.value; renderQueue(); syncSelectionToSearch(); });
+  window.addEventListener('storage', function (e) {
+    if (persist.backend !== 'local' || persist.stale) return;
+    if (e.key === STORAGE_KEY || e.key === null) { if (storedRev() !== persist.rev) { persist.stale = true; renderNotices(); } }
+  });
+  loadMode();
+  $('btn-mode-simple').addEventListener('click', function () { setMode('simple'); });
+  $('btn-mode-full').addEventListener('click', function () { setMode('full'); });
+  $('btn-demo').addEventListener('click', startCoach);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && coach.active) { coach.active = false; renderCoach(); } });
+  $('btn-export').addEventListener('click', doExport);
+  $('btn-export-json').addEventListener('click', function () { exportLog('json'); });
+  $('btn-reset').addEventListener('click', function () { doReset(false); });
+  $('btn-guide').addEventListener('click', function () { var p = $('guide-panel'); p.open = true; p.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('btn-checks').addEventListener('click', function () { ui.checksResult = runSelfChecks(); renderChecks(ui.checksResult); });
+  renderGuide();
+  renderAll();
+  window.PGPM = { evaluateEvidence: evaluateEvidence, recommendNextAction: recommendNextAction, applyReviewAction: applyReviewAction,
+                  deriveSummary: deriveSummary, validateRelevantSources: validateRelevantSources, buildExport: buildExport,
+                  getStore: function () { return store; }, buildExportCsv: buildExportCsv, runSelfChecks: runSelfChecks };
+}
+init();
+})();
+</script>
+</body>
+</html>
